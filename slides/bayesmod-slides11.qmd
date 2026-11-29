@@ -48,12 +48,10 @@ options(digits = 3, width = 75)
 
 ## Variational inference
 
-Laplace approximation provides a heuristic for large-sample approximations, but it fails to characterize well $p(\boldsymbol{\theta} \mid \boldsymbol{y})$.
-
-We consider rather a setting where we approximate $p$ by another distribution $g$ which we wish to be close.
-
-
-The terminology **variational** is synonym for optimization in this context.
+- Laplace approximation provides a heuristic for large-sample approximations, but it fails to characterize well $p(\boldsymbol{\theta} \mid \boldsymbol{y})$.
+- We consider rather a setting where we approximate $p$ by another distribution $g.$ 
+- The terminology **variational** is synonym for optimization.
+- The optimization problem resolves around minimizing some measure of distance between $g$ and $p.$
 
 ## Kullback--Leibler divergence
 
@@ -76,9 +74,9 @@ The ${\color{#c38f16}{\text{negative entropy}}}$ does not depend on $g(\cdot).$
 - The divergence is not symmetric.
 
 
-The Kullback--Leibler divergence notion is central to study of model misspecification.
+The Kullback--Leibler divergence notion is central to the study of model misspecification.
 
-- if we fit $g(\cdot)$ when data arise from $f_t,$ the maximum likelihood estimator of the parameters $\widehat{\boldsymbol{\psi}}$ will be the value of the parameter that minimizes the  Kullback--Leibler divergence $\mathsf{KL}(f_t \parallel g)$.
+- if we fit $g(\cdot)$ when data arise from $f_t,$ the MLE of $\widehat{\boldsymbol{\psi}}$ will be the value of the parameter that minimizes the  Kullback--Leibler divergence $\mathsf{KL}(f_t \parallel g)$.
 
 
 
@@ -88,20 +86,23 @@ Consider now the problem of approximating the marginal likelihood, sometimes cal
 \begin{align*}
 p(\boldsymbol{y}) = \int_{\boldsymbol{\Theta}} p(\boldsymbol{y}, \boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}.
 \end{align*}
-where we only have the joint $p(\boldsymbol{y}, \boldsymbol{\theta})$ is the product of the likelihood times the prior.
+where $p(\boldsymbol{y}, \boldsymbol{\theta})$ is the product of the likelihood times the prior).
 
 ## Approximating the marginal likelihood
 
 Consider $g(\boldsymbol{\theta};\boldsymbol{\psi})$ with $\boldsymbol{\psi} \in \mathbb{R}^J$ an approximating density function 
 
-- whose integral is one over $\boldsymbol{\Theta} \subseteq \mathbb{R}^p$ (normalized density)
-- whose support is part of that of $\mathrm{supp} (g) \subseteq \mathrm{supp}(p) = \boldsymbol{\Theta}$ (so KL divergence is not infinite)
+- whose integral is one over $\boldsymbol{\Theta} \subseteq \mathbb{R}^p$ (normalized density),
+- whose support satisfies $\mathrm{supp} (g) \subseteq \mathrm{supp}(p) = \boldsymbol{\Theta}$ (to ensure the Kullback--Leibler divergence is not infinite).
 
 Objective: minimize the Kullback--Leibler divergence $$\mathsf{KL}\left\{p(\boldsymbol{\theta} \mid \boldsymbol{y}) \parallel g(\boldsymbol{\theta};\boldsymbol{\psi})\right\}.$$
 
 ## Problems ahead
 
-Ideally, we would minimizing the Kullback--Leibler divergence. However taking $f_t = p(\boldsymbol{\theta} \mid \boldsymbol{y})$ is not feasible: we need the marginal likelihood
+Ideally, we would minimizing the Kullback--Leibler divergence. 
+
+
+However taking $f_t = p(\boldsymbol{\theta} \mid \boldsymbol{y})$ is not feasible: we need the marginal likelihood
 to compute the expectation!
 
 
@@ -112,7 +113,7 @@ We consider a different objective to bound the marginal likelihood. Write
 
 
 \begin{align*}
-p(\boldsymbol{y}) = \int_{\boldsymbol{\Theta}}  \frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta};\boldsymbol{\psi})} g(\boldsymbol{\theta};\boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}.
+p(\boldsymbol{y}) =\int_{\boldsymbol{\Theta}}  \frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta};\boldsymbol{\psi})} g(\boldsymbol{\theta};\boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}.
 \end{align*}
 
 ## Bounding the marginal likelihood
@@ -131,9 +132,9 @@ We can thus consider the model that minimizes the **reverse Kullback--Leibler di
 g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymbol{\psi}} \mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\}.
 \end{align*}
 
-Since $p(\boldsymbol{\theta}, \boldsymbol{y}) = p(\boldsymbol{\theta} \mid \boldsymbol{y}) p(\boldsymbol{y})$, 
+Since $p(\boldsymbol{y}, \boldsymbol{\theta}) = p(\boldsymbol{\theta} \mid \boldsymbol{y}) p(\boldsymbol{y})$, 
 \begin{align*}
-\mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\} &= \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\} - \mathsf{E}_g\{\log p( \boldsymbol{\theta}, \boldsymbol{y})\} \\&\quad+ \log p(\boldsymbol{y}).
+\mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\} &= \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\} - \mathsf{E}_g\{\log p( \boldsymbol{y}, \boldsymbol{\theta})\} \\&\quad+ \log p(\boldsymbol{y}).
 \end{align*}
 
 
@@ -228,17 +229,17 @@ we obtain a **mean-field** approximation.
 ## Maximizing the ELBO one step at a time
 
 \begin{align*}
-\mathsf{ELBO}(g) &= \int \log p(\boldsymbol{y}, \boldsymbol{\theta}) \prod_{j=1}^M g_j(\boldsymbol{\theta}_j)\mathrm{d} \boldsymbol{\theta} \\&\quad- \sum_{j=1}^M \int \log \{ g_j(\boldsymbol{\theta}_j) \} g_j(\boldsymbol{\theta}_j) \mathrm{d}  \boldsymbol{\theta}_j
- \\& \stackrel{\boldsymbol{\theta}_i}{\propto} \mathsf{E}_{i}\left[\mathsf{E}_{-i}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\} \right] - \mathsf{E}_i\left[\log \{ g_i(\boldsymbol{\theta}_i) \}\right]
+\mathsf{ELBO}(g) &= \idotsint \log p(\boldsymbol{y}, \boldsymbol{\theta}) \prod_{j=1}^M g_j(\boldsymbol{\theta}_j)\mathrm{d} \boldsymbol{\theta} \\&\quad- \sum_{j=1}^M \int \log \{ g_j(\boldsymbol{\theta}_j) \} g_j(\boldsymbol{\theta}_j) \mathrm{d}  \boldsymbol{\theta}_j
+ \\& \stackrel{\boldsymbol{\theta}_i}{\propto} \mathsf{E}_{g_{j}}\left[\mathsf{E}_{g_{-j}}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\} \right] - \mathsf{E}_{g_j}\left[\log \{ g_j(\boldsymbol{\theta}_j) \}\right]
 \end{align*}
 which is the negative of a Kullback--Leibler divergence.
 
 ## Optimal choice of approximating density
 
-The maximum possible value of zero for the KL is attained when $$\log \{ g_i(\boldsymbol{\theta}_i) \} = \mathsf{E}_{-i}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\}.$$
+The maximum possible value of zero for the KL is attained when $$\log \{ g_j(\boldsymbol{\theta}_j) \} = \mathsf{E}_{g_{-j}}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\}.$$
 The choice of marginal $g_i$ that maximizes the ELBO is
 \begin{align*}
- g^{\star}_i(\boldsymbol{\theta}_i) \propto \exp \left[ \mathsf{E}_{-i}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\}\right].
+ g^{\star}_j(\boldsymbol{\theta}_j) \propto \exp \left[ \mathsf{E}_{g_{-j}}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\}\right].
 \end{align*}
 Often, we look at the kernel of $g^{\star}_j$ to deduce the normalizing constant.
 
@@ -253,13 +254,20 @@ Often, we look at the kernel of $g^{\star}_j$ to deduce the normalizing constant
 ## Example of CAVI mean-field for Gaussian target
 
 
-We consider the example from Section 2.2.2 of @Ormerod.Wand:2010 for approximation of a Gaussian distribution, with
+We consider the example from Section 2.2.2 of @Ormerod.Wand:2010 for the conjugate hierarchical model
 \begin{align*}
 Y_i &\sim \mathsf{Gauss}(\mu, \tau^{-1}), \qquad i =1, \ldots, n;\\
 \mu &\sim \mathsf{Gauss}\{\mu_0, (\tau\tau_0)^{-1}\} \\
 \tau &\sim \mathsf{gamma}(a_0, b_0).
 \end{align*}
+
+::: {style="font-size: 0.8em;"}
+
+The unknown parameters are the mean $\mu$ and the precision $\tau,$ hyperparameters $\mu_0,$ $\tau_0,$ $a_0$ and $b_0$ are  constant.
+
 This is an example where the full posterior is available in closed-form, so we can compare our approximation with the truth.
+
+:::
 
 ## Variational approximation to Gaussian --- mean
 
@@ -273,16 +281,20 @@ which is quadratic in $\mu$ and thus must be Gaussian with precision $\tau_n = \
 
 The optimal precision factor satisfies
 \begin{align*}
- \ln g^{\star}_{\tau}(\tau) &\propto \log \tau\left(\frac{n+1}{2} + a_0-1\right)   - \tau b_n\\
- b_n & = b_0  + \frac{\mathsf{E}_{\mu}\left\{\sum_{i=1}^n (y_i-\mu)^2\right\} + \tau_0\mathsf{E}{\mu}\left\{(\mu-\mu_0)^2\right\}}{2}
+ \ln g^{\star}_{\tau}(\tau) &\propto \log \tau\left(\frac{n+1}{2} + a_0-1\right)   - \tau b_n
 \end{align*}
-Thus a gamma with shape $a_n =a_0 + (n+1)/2$ and rate $b_n$.
+Thus a gamma with shape $a_n =a_0 + (n+1)/2$ and rate 
+$$
+b_n  = b_0  + \frac{\mathsf{E}_{\mu}\left\{\sum_{i=1}^n (y_i-\mu)^2\right\} + \tau_0\mathsf{E}{\mu}\left\{(\mu-\mu_0)^2\right\}}{2}.
+$$
 
 ## Rate of the gamma for $g_\tau$
 
 It is helpful to rewrite the expected value as
 \begin{align*}
- \mathsf{E}_{\mu}\left\{\sum_{i=1}^n (y_i-\mu)^2\right\} = \sum_{i=1}^n \{y_i - \mathsf{E}_{\mu}(\mu)\}^2 + n \mathsf{Var}_{\mu}(\mu),
+ \mathsf{E}_{\mu}\left\{\sum_{i=1}^n (y_i-\mu)^2\right\} & =
+ \mathsf{E}_{\mu}\left[\sum_{i=1}^n \left\{y_i \mp \mathsf{E}_{\mu}(\mu)-\mu\right\}^2\right]
+ \\ &= \sum_{i=1}^n \{y_i - \mathsf{E}_{\mu}(\mu)\}^2 + n \mathsf{Var}_{\mu}(\mu),
 \end{align*}
 so that it depends on the parameters of the distribution of $\mu$ directly.
 
@@ -469,7 +481,7 @@ since $1-\Phi(x) = \Phi(-x).$
 
 ## Data augmentation and CAVI
 
-Consider data augmentation  with auxiliary variables $Z_i \mid \boldsymbol{\beta}\sim \mathsf{Gauss}(\mathbf{x}_i\boldsymbol{\beta}, 1).$ 
+Consider the auxiliary variables $Z_i \mid \boldsymbol{\beta}\sim \mathsf{Gauss}(\mathbf{x}_i\boldsymbol{\beta}, 1).$ 
 
 With $\boldsymbol{\beta} \sim \mathsf{Gauss}_p(\boldsymbol{\mu}_0, \mathbf{Q}_0^{-1}),$ the model admits conditionals
 \begin{align*}
@@ -477,7 +489,7 @@ With $\boldsymbol{\beta} \sim \mathsf{Gauss}_p(\boldsymbol{\mu}_0, \mathbf{Q}_0^
 \\
 Z_i \mid y_i, \boldsymbol{\beta} &\sim \mathsf{trunc. Gauss}(\mathbf{x}_i\boldsymbol{\beta}, 1, l_i, u_i) 
 \end{align*}
-where $\mathbf{Q}_{\boldsymbol{\beta}}= \mathbf{X}^\top\mathbf{X} + \mathbf{Q_0},$ and $[l_i, u_i]$ is $(-\infty,0)$ if $y_i=0$ and $(0, \infty)$ if $y_i=1.$
+where $\mathbf{Q}_{\boldsymbol{\beta}}= \mathbf{X}^\top\mathbf{X} + \mathbf{Q_0},$ and $[l_i, u_i]$ is $(-\infty,0)$ if $y_i=0$ and $[0, \infty)$ if $y_i=1.$
 
 ## CAVI factorization for probit model
 
@@ -487,29 +499,29 @@ Then, the optimal form of the density further factorizes as $$g_{\boldsymbol{Z}}
 
 ## Gibbs, EM and CAVI
 
-- We exploit the conditionals in the same way as for Gibbs sampling
+- We exploit the conditionals in the same way as for Gibbs sampling.
 - The only difference is that we substitute unknown parameter functionals by their expectations.
-- Also deep links with the expectation-maximization (EM) algorithm, which optimizes at each step parameters after replacing the log posterior of augmented data by their expectation.
+- There are deep links with the expectation-maximization (EM) algorithm, which optimizes at each step parameters after replacing the log posterior of augmented data by their expectation.
 - CAVI however fixes the parameter values (less uncertainty in the posterior because of that).
 
 ## Updates for CAVI - probit regression
 
 The model depends on 
 
-- $\mu_{\boldsymbol{Z}}$, the mean parameter of $\boldsymbol{Z}$
+- $\mu_{\boldsymbol{Z}}$, the mean parameter of $\boldsymbol{Z};$
 - $\mu_{\boldsymbol{\beta}},$ the mean of $\boldsymbol{\beta}.$
 
 Consider the terms in the posterior proportional to $Z_i$, where 
 \begin{align*}
-p(z_i \mid \boldsymbol{\beta}, y_i) \propto -\frac{z_i^2 - 2z_i \mathbf{x}_i\boldsymbol{\beta}}{2} \times \mathrm{I}(z_i >0)^{y_i}\mathrm{I}(z_i <0)^{1-y_i}
+p(z_i \mid \boldsymbol{\beta}, y_i) \propto -\frac{z_i^2 - 2z_i \mathbf{x}_i\boldsymbol{\beta}}{2} \times \mathrm{I}(z_i  \ge 0)^{y_i}\mathrm{I}(z_i <0)^{1-y_i}
 \end{align*}
 which is linear in $\boldsymbol{\beta}$. 
 
 ## Truncated Gaussian
 
-The expectation of a univariate truncated Gaussian $Z \sim \mathsf{trunc. Gauss}(\mu,\sigma^2, l, u)$ is 
+The expectation of a univariate truncated Gaussian $Z_i \sim \mathsf{trunc. Gauss}(\mu,\sigma^2, l, u)$ is 
 \begin{align*}
-\mathsf{E}(Z) = \mu - \sigma\frac{\phi\{(u-\mu/\sigma)\} - \phi\{(l-\mu/\sigma)\}}{\Phi\{(u-\mu/\sigma)\} - \Phi\{(l-\mu/\sigma)\}}.
+\mathsf{E}(Z_i) = \mu - \sigma\frac{\phi\{(u-\mu/\sigma)\} - \phi\{(l-\mu/\sigma)\}}{\Phi\{(u-\mu/\sigma)\} - \Phi\{(l-\mu/\sigma)\}}.
 \end{align*}
 
 ## Update for CAVI 
@@ -521,7 +533,7 @@ If we replace $\mu=\mathbf{x}_i\mu_{\boldsymbol{\beta}}$, we get the update
 \mathbf{x}_i\mu_{\boldsymbol{\beta}} + \frac{ \phi(\mathbf{x}_i\mu_{\boldsymbol{\beta}})}{\Phi(\mathbf{x}_i\mu_{\boldsymbol{\beta}})} & y_i = 1,
 \end{cases}
 \end{align*}
-since $\phi(x)=\phi(-x).$
+since the Gaussian density is symmetric, whence $\phi(x)=\phi(-x).$
 
 ## Update for regression parameters
 
@@ -588,6 +600,7 @@ cavi_probit <- function(
 We consider for illustration purposes data from Experiment 2 of @Duke.Amir:2023 on the effect of sequential decisions and purchasing formats.
 
 We fit a model with 
+
 - `age` of the participant (scaled) and 
 - `format,` the binary variable which indicate the experimental condition (sequential vs integrated).
 
@@ -687,6 +700,14 @@ g2 + g1
 
 - The marginal density approximations are underdispersed.
 
+## More general variational approximation
+
+Derivation of the optimal variational factorization is typically only possible in conjugate models.
+
+The moments under $g$ are typically not tractable.
+
+
+We therefore rely on more general out-of-the-box approximations.
 
 ## Stochastic optimization
 
@@ -695,7 +716,7 @@ We consider alternative numeric schemes which rely on stochastic optimization [@
 
 The key idea behind these methods is that
 
-- we can use gradient-based algorithms,
+- we can use gradient-based algorithms for the ELBO,
 - and approximate the expectations with respect to $g$ by drawing samples from it.
 
 Also allows for minibatch (random subset) selection to reduce computational costs in large samples.
@@ -721,7 +742,7 @@ Parameter-specific scaling helps with updates of parameters on very different sc
 
 @Ranganath.Gerrish.Blei:2014 shows that the gradient of the ELBO reduces to
 \begin{align*}
- \frac{\partial}{\partial \boldsymbol{\psi}} \mathsf{ELBO}(g) &=\mathsf{E}_{g}\left\{\frac{\partial \log g(\boldsymbol{\theta}; \boldsymbol{\psi})}{\partial \boldsymbol{\psi}} \times \log \left( \frac{p(\boldsymbol{\theta}, \boldsymbol{y})}{g(\boldsymbol{\theta}; \boldsymbol{\psi})}\right)\right\}
+ \frac{\partial}{\partial \boldsymbol{\psi}} \mathsf{ELBO}(g) &=\mathsf{E}_{g}\left[\frac{\partial \log g(\boldsymbol{\theta}; \boldsymbol{\psi})}{\partial \boldsymbol{\psi}} \times \log \left\{ \frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta}; \boldsymbol{\psi})}\right\}\right]
 \end{align*}
 using the change rule, differentiation under the integral sign (dominated convergence theorem) and the identity
 \begin{align*}
@@ -748,7 +769,7 @@ using the change rule, differentiation under the integral sign (dominated conver
 Consider an approximation $g(\boldsymbol{\theta}; \boldsymbol{\psi})$ where $\boldsymbol{\psi}$ consists of
 
 - mean parameters $\boldsymbol{\mu}$ and
-- covariance $\boldsymbol{\Sigma}$, parametrized through a Cholesky decomposition
+- covariance $\boldsymbol{\Sigma}$, parametrized through a Cholesky decomposition.
 
 The full approximation is of course more flexible, but is more expensive to compute than the mean-field approximation.
 
@@ -769,7 +790,7 @@ We work with the matrix-log of the covariance matrix, defined through it's eigen
 
 ## Matrix-log
 
-Most operations on the matrix only affect the eigenvalues $\lambda_1, \ldots, \lambda_p$: the matrix-log $\boldsymbol{\Sigma} = \exp(2\mathbf{M})$ is
+Most operations on the matrix only affect the eigenvalues $\lambda_1, \ldots, \lambda_p$: the matrix-log is defined as $$\boldsymbol{\Sigma} = \exp(2\mathbf{M}),$$ so that
 \begin{align*}
 \mathbf{M} =\mathbf{V}\mathrm{diag}\left\{ \frac{1}{2}\log(\boldsymbol{\lambda})\right\}\mathbf{V}^\top.
 \end{align*}
@@ -794,34 +815,48 @@ for $\boldsymbol{Z}_1, \ldots, \boldsymbol{Z}_b \sim \mathsf{Gauss}_p(\boldsymbo
 
 ## Gradients of the ELBO
 
-Write the gradient of the joint log posterior density as $$\nabla p(\boldsymbol{y}, \boldsymbol{\theta}) = {\partial \log p(\boldsymbol{y}, \boldsymbol{\theta})}/{\partial \boldsymbol{\theta}}.$$ Then, the gradients of the ELBO are
+
+::: {style="font-size: 0.85em;"}
+
+The gradient of the ELBO are
 \begin{align*}
- \frac{\partial \mathsf{ELBO}(g)}{\partial \boldsymbol{\mu}} &= \mathsf{E}_{\boldsymbol{Z}}\left\{\nabla p(\boldsymbol{y}, \boldsymbol{\theta})\right\} \\
- \frac{\partial \mathsf{ELBO}(g)}{\partial \mathbf{M}} &= \mathsf{symm}\left[\mathsf{E}_{\boldsymbol{Z}}\left\{\nabla p(\boldsymbol{y}, \boldsymbol{\theta})\boldsymbol{Z}^\top\exp(\mathbf{M})\right\}\right] + \mathbf{I}_p.
+ \frac{\partial \mathsf{ELBO}(g)}{\partial \boldsymbol{\mu}} &= \mathsf{E}_{\boldsymbol{Z}}\left\{\nabla_{\boldsymbol{\theta}} \log p(\boldsymbol{y}, \boldsymbol{\theta})\right\} \\
+ \frac{\partial \mathsf{ELBO}(g)}{\partial \mathbf{M}} &= \mathsf{symm}\left[\mathsf{E}_{\boldsymbol{Z}}\left\{\nabla_{\boldsymbol{\theta}} \log p(\boldsymbol{y}, \boldsymbol{\theta})\boldsymbol{Z}^\top\exp(\mathbf{M})\right\}\right] + \mathbf{I}_p.
 \end{align*}
 
-
+where $\nabla_{\boldsymbol{\theta}} \log p(\boldsymbol{y}, \boldsymbol{\theta})$ is gradient of the joint log density with respect to $\boldsymbol{\theta}.$
+:::
 
 ## Gradients of ELBO for location-scale families
 
-We can rewrite the expression for the gradient with respect to the matrix-log $\mathbf{M}$ using integration by part
+
+
+::: {style="font-size: 0.95em;"}
+
+We can rewrite the expression for the gradient with respect to the matrix-log $\mathbf{M}$ using integration by part (Stein's lemma)
+:::
+
 \begin{align*}
-  &\mathsf{E}_{\boldsymbol{Z}}\left[\frac{\partial \log p\{\boldsymbol{y}, \boldsymbol{\theta}=\boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\}}{\partial \boldsymbol{\theta}}\boldsymbol{Z}^\top\exp(\mathbf{M})\right]
- \\& =\mathsf{E}_{\boldsymbol{Z}}\left[\frac{\partial \log p\{\boldsymbol{y}, \boldsymbol{\theta}=\boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\}}{\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top}\exp(2\mathbf{M})\right].
+  &\mathsf{E}_{\boldsymbol{Z}}\left[\nabla_{\boldsymbol{\theta}} \log p\{\boldsymbol{y}, \boldsymbol{\theta}=\boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\}\boldsymbol{Z}^\top\exp(\mathbf{M})\right]
+ \\& =\mathsf{E}_{\boldsymbol{Z}}\left[\frac{\partial^2 \log p\{\boldsymbol{y}, \boldsymbol{\theta}=\boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\}}{\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top}\exp(2\mathbf{M})\right].
 \end{align*}
 The first expression typically leads to a more noisy gradient estimator, but the second requires derivation of the Hessian. 
 
 ## Change of variable
 
-The change of variable introduces a Jacobian term $\mathbf{J}_{T^{-1}}(\boldsymbol{\zeta})$ for the approximation to the density $p(\boldsymbol{\theta}, \boldsymbol{y})$, where
+::: {style="font-size: 0.85em;"}
 
+We consider a bijective change of variable from $\boldsymbol{\zeta}=T(\boldsymbol{\theta})$ where $T(\cdot): \mathsf{supp}(\boldsymbol{\Theta}) \mapsto \mathbb{R}^k,$ so that there are no constraints on $\boldsymbol{\zeta}.$
+
+The change of variable introduces a Jacobian term $\mathbf{J}_{T^{-1}}(\boldsymbol{\zeta})$ for the approximation to the density $p(\boldsymbol{y}, \boldsymbol{\theta})$, where
 \begin{align*}
-p(\boldsymbol{\theta}, \boldsymbol{y}) = p(\boldsymbol{\zeta}, \boldsymbol{y}) \left|\mathbf{J}_{T^{-1}}(\boldsymbol{\zeta})\right|
+p(\boldsymbol{y}, \boldsymbol{\zeta}) = p\left\{T^{-1}(\boldsymbol{\zeta}), \boldsymbol{y}\right\} \left|\mathbf{J}_{T^{-1}}(\boldsymbol{\zeta})\right|
 \end{align*}
-and we replace the gradient by 
+and 
 \begin{align*}
-\nabla p(\boldsymbol{y}, \boldsymbol{\theta}) = \frac{\partial \log p(\boldsymbol{y}, \boldsymbol{\theta})}{\partial \boldsymbol{\theta}} \frac{\partial T^{-1}(\boldsymbol{\zeta})}{\partial \boldsymbol{\zeta}}  + \frac{\partial \log \left|\mathbf{J}_{T^{-1}}(\boldsymbol{\zeta})\right|}{\partial \boldsymbol{\zeta}}.
+\frac{\partial{p(\boldsymbol{y}, \boldsymbol{\zeta})}}{\partial \boldsymbol{\zeta}} = \frac{\partial \log p(\boldsymbol{y}, \boldsymbol{\theta})}{\partial \boldsymbol{\theta}} \frac{\partial T^{-1}(\boldsymbol{\zeta})}{\partial \boldsymbol{\zeta}}  + \frac{\partial \log \left|\mathbf{J}_{T^{-1}}(\boldsymbol{\zeta})\right|}{\partial \boldsymbol{\zeta}}.
 \end{align*}
+:::
 
 ## Chain rule
 
@@ -836,19 +871,25 @@ If $\boldsymbol{\theta} = T^{-1}(\boldsymbol{\zeta})$ and $\boldsymbol{\zeta} = 
 
 ## Quality of approximation
 
-Consider the stochastic volatility model.
 
 ```{r}
 #| eval: true
 #| echo: false
 #| fig-align: 'center'
-#| out-width: '90%'
+#| out-width: '100%'
 knitr::include_graphics("fig/stochvol-volatility.png")
 ```
 
-Fitting HMC-NUTS to the exchange rate data takes 156 seconds for 10K iterations, vs 2 seconds for the mean-field approximation.
+
+::: {style="font-size: 0.85em;"}
+
+Stochastic volatility model for the USD-Euro exchange rate data: MCMC using HMC-NUTS takes 156 seconds for 10K samples, vs 2 seconds for the mean-field approximation.
+
+:::
 
 ## Performance of stochastic gradient descent
+
+::: {style="font-size: 0.85em;"}
 
 The speed of convergence of the stochastic gradient descent depends on multiple factors: 
 
@@ -857,12 +898,43 @@ The speed of convergence of the stochastic gradient descent depends on multiple 
 - the level of noise of the gradient estimator:
     - less noisy gradient estimators are preferable.
 - good starting values
-    - the algorithm converges to a local maximum.
+    - the algorithm is only guaranteed to converge to a local maximum.
 - the Robbins--Munro sequence used for the step size:
     - overly large steps may lead to divergences.
 
+:::
+
+## Modern variational approximation
+
+Further references not covered include
+
+- Auto-Encoding Variational Bayes [@Kingma.Welling:2014]
+- Normalizing flow [@Rezende.Mohamed:2015, @Papamakarios:2021]
+- Least square variational inference [@LeFay.Chopin.Barthelme:2026]
 
 
+## Summary (1/3)
+
+Variational approximations consider approximating a joint distribution for the posterior by $g$:
+
+- We maximize the ELBO (equivalent to minimizing the reverse Kullback--Leibler divergence).
+- For this, the approximating density $g$ must be tractable.
+- A mean field approximation is obtained when the joint distribution of $g$ factorizes.
+- For exponential families, we get a numerical scheme akin to EM/Gibbs sampling.
+  
+## Summary (2/3)
+
+More general framework relies on automatic differentiation and stochastic optimization.
+
+- Parameters are transformed so that they are unconstrained.
+- The distribution $g$ is chosen so that we can generate draws from them to approximate the expected values using Monte Carlo (typically Gaussian).
+- The minimization of the ELBO is typically performed using  stochastic gradient descent.
+
+
+## Summary (3/3)
+
+- The ADVI algorithm is implemented in [Stan](https://mc-stan.org/docs/reference-manual/variational.html).
+- For symmetric targets, it is possible to correct the approximation using skew-symmetric factor [@Pozza.Durante.Szabo:2026].
 
 ## References
 

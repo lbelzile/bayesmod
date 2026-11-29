@@ -25,3 +25,19 @@ The parameters and latent variables for the posterior of interest are $\boldsymb
 3. Run the algorithm for the `geyser` data from `MASS` **R** package for $K=2$ until convergence with $\alpha=0.1, a=b=0.01.$ Repeat multiple times with different initializations and save the ELBO for each run.
 4. Repeat these steps for $K=2, \ldots, 6$ and plot the ELBO as a function of $K$. Comment on the optimal number of cluster components suggested by the approximation to the marginal likelihood.
 
+## Exercise 10.3 
+
+
+The [`rats` data](/files/data/rats.csv), extracted from Table 5 of @Tarone:1982, contains observations from 70 experiments on  animal carcinogenesis bioassay conducted with female F344 rats, recording the number of lung cancer tumors developed. Treating the observations as independent, write
+\begin{align*}
+y_i \mid \theta_i &\sim \mathsf{binom}(n_i, \theta_i), \quad i =1, \ldots, 70 \\
+\theta_i \mid \alpha, \beta & \sim \mathsf{beta}(\alpha, \beta)
+\end{align*}
+with an improper prior $p(\alpha, \beta) = (\alpha + \beta)^{-5/2}\mathrm{I}(\alpha>0, \beta>0).$
+
+Fit the model using variational inference
+
+1. Derive the optimal choice of distribution for $\theta_i$ and use coordinate ascent updates for these parameters
+2. Assume a full-rank Gaussian approximation for the pair $(\alpha, \beta)$ and run stochastic gradient descent using ADVI.
+3. Plot the ELBO and the posterior distribution; compare with the results of your Gibbs sampler from Assignement 2.
+ 
