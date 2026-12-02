@@ -227,15 +227,14 @@ g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymb
 <section id="evidence-lower-bound" class="slide level2">
 <h2>Evidence lower bound</h2>
 <p>Since <span class="math inline">\(p(\boldsymbol{y}, \boldsymbol{\theta}) = p(\boldsymbol{\theta} \mid \boldsymbol{y}) p(\boldsymbol{y})\)</span>, <span class="math display">\[\begin{align*}
-\mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\} &amp;= \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\} - \mathsf{E}_g\{\log p( \boldsymbol{y}, \boldsymbol{\theta})\} \\&amp;\quad+ \log p(\boldsymbol{y}).
+\mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\} &amp;= \log p(\boldsymbol{y})-\mathsf{ELBO}.
+\end{align*}\]</span> where the <strong>evidence lower bound</strong> (ELBO) <span class="math display">\[\begin{align*}
+\mathsf{ELBO}(g) = \mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} - \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\}.
 \end{align*}\]</span></p>
 </section>
 <section id="evidence-lower-bound-1" class="slide level2">
 <h2>Evidence lower bound</h2>
-<p>Instead of minimizing the Kullback–Leibler divergence, we can equivalently maximize the so-called <strong>evidence lower bound</strong> (ELBO) <span class="math display">\[\begin{align*}
-\mathsf{ELBO}(g) = \mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} - \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\}
-\end{align*}\]</span></p>
-<p>The ELBO is a lower bound for the marginal likelihood because a Kullback–Leibler divergence is non-negative and <span class="math display">\[\begin{align*}
+<p>Instead of minimizing the Kullback–Leibler divergence, we can equivalently maximize the ELBO, which is a lower bound for the marginal likelihood because a Kullback–Leibler divergence is non-negative and <span class="math display">\[\begin{align*}
 \log p(\boldsymbol{y}) = \mathsf{ELBO}(g) +  \mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\}.
 \end{align*}\]</span></p>
 </section>
@@ -529,15 +528,15 @@ Figure&nbsp;4: ELBO (left) and marginal density approximation with true density 
 <p>Consider an approximation <span class="math inline">\(g(\boldsymbol{\theta}; \boldsymbol{\psi})\)</span> where <span class="math inline">\(\boldsymbol{\psi}\)</span> consists of</p>
 <ul>
 <li>mean parameters <span class="math inline">\(\boldsymbol{\mu}\)</span> and</li>
-<li>covariance <span class="math inline">\(\boldsymbol{\Sigma}\)</span>, parametrized through a Cholesky decomposition.</li>
+<li>covariance <span class="math inline">\(\boldsymbol{\Sigma}\)</span>, parametrized through a spectral decomposition.</li>
 </ul>
-<p>The full approximation is of course more flexible, but is more expensive to compute than the mean-field approximation.</p>
+<p>The full-rank approximation is of course more flexible, but is more expensive to compute than the mean-field approximation.</p>
 </section>
 <section id="gaussian-entropy" class="slide level2">
 <h2>Gaussian entropy</h2>
-<p>The entropy of the multivariate Gaussian with mean <span class="math inline">\(\boldsymbol{\mu}\)</span> and covariance <span class="math inline">\(\boldsymbol{\Sigma}\)</span> is <span class="math display">\[\begin{align*}
-\mathcal{E}(\boldsymbol{\Sigma}) = - \mathsf{E}_g(\log g) &amp;= \frac{D+D\log(2\pi) + \log |\boldsymbol{\Sigma}|}{2},
-\end{align*}\]</span> and only depends on <span class="math inline">\(\boldsymbol{\Sigma}\)</span>.</p>
+<p>The entropy of the <span class="math inline">\(p\)</span>-variate multivariate Gaussian with mean <span class="math inline">\(\boldsymbol{\mu}\)</span> and covariance <span class="math inline">\(\boldsymbol{\Sigma}\)</span> is <span class="math display">\[\begin{align*}
+\mathcal{E}(\boldsymbol{\Sigma}) = - \mathsf{E}_g(\log g) &amp;= \frac{p+p\log(2\pi) + \log |\boldsymbol{\Sigma}|}{2}.
+\end{align*}\]</span></p>
 </section>
 <section id="eigendecomposition" class="slide level2">
 <h2>Eigendecomposition</h2>
@@ -555,7 +554,7 @@ Figure&nbsp;4: ELBO (left) and marginal density approximation with true density 
 <p><span class="math display">\[\begin{align*}
 \exp(\boldsymbol{\Sigma})&amp;= \mathbf{V}\mathrm{diag}\{ \exp(\boldsymbol{\lambda})\}\mathbf{V}^\top \\
 \log(\boldsymbol{\Sigma}) &amp;= \mathbf{V}\mathrm{diag}\{ \log(\boldsymbol{\lambda})\}\mathbf{V}^\top
-\end{align*}\]</span> The symmetrization operator is <span class="math display">\[\mathsf{symm}(\mathbf{X}) = \frac{1}{2}(\mathbf{X} + \mathbf{X}^\top.\]</span></p>
+\end{align*}\]</span> The symmetrization operator is <span class="math display">\[\mathsf{symm}(\mathbf{X}) = \frac{1}{2}(\mathbf{X} + \mathbf{X})^\top.\]</span></p>
 </section>
 <section id="gaussian-scale" class="slide level2">
 <h2>Gaussian scale</h2>

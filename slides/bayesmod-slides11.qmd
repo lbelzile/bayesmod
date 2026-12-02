@@ -121,21 +121,20 @@ g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymb
 \end{align*}
 
 ## Evidence lower bound
+e
 
 Since $p(\boldsymbol{y}, \boldsymbol{\theta}) = p(\boldsymbol{\theta} \mid \boldsymbol{y}) p(\boldsymbol{y})$, 
 \begin{align*}
-\mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\} &= \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\} - \mathsf{E}_g\{\log p( \boldsymbol{y}, \boldsymbol{\theta})\} \\&\quad+ \log p(\boldsymbol{y}).
+\mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\} &= \log p(\boldsymbol{y})-\mathsf{ELBO}.
 \end{align*}
-
+where the **evidence lower bound** (ELBO)
+\begin{align*}
+\mathsf{ELBO}(g) = \mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} - \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\}.
+\end{align*}
 
 ## Evidence lower bound
 
-Instead of minimizing the Kullback--Leibler divergence, we can equivalently maximize the so-called **evidence lower bound** (ELBO)
-\begin{align*}
-\mathsf{ELBO}(g) = \mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} - \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\}
-\end{align*}
-
-The ELBO is a lower bound for the marginal likelihood because a Kullback--Leibler divergence is non-negative and
+Instead of minimizing the Kullback--Leibler divergence, we can equivalently maximize the ELBO, which is a lower bound for the marginal likelihood because a Kullback--Leibler divergence is non-negative and
 \begin{align*}
 \log p(\boldsymbol{y}) = \mathsf{ELBO}(g) +  \mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\}.
 \end{align*}
@@ -765,18 +764,17 @@ using the change rule, differentiation under the integral sign (dominated conver
 Consider an approximation $g(\boldsymbol{\theta}; \boldsymbol{\psi})$ where $\boldsymbol{\psi}$ consists of
 
 - mean parameters $\boldsymbol{\mu}$ and
-- covariance $\boldsymbol{\Sigma}$, parametrized through a Cholesky decomposition.
+- covariance $\boldsymbol{\Sigma}$, parametrized through a spectral decomposition.
 
-The full approximation is of course more flexible, but is more expensive to compute than the mean-field approximation.
+The full-rank approximation is of course more flexible, but is more expensive to compute than the mean-field approximation.
 
 
 ## Gaussian entropy
 
-The entropy of the multivariate Gaussian with mean $\boldsymbol{\mu}$ and covariance $\boldsymbol{\Sigma}$ is
+The entropy of the $p$-variate multivariate Gaussian with mean $\boldsymbol{\mu}$ and covariance $\boldsymbol{\Sigma}$ is
 \begin{align*}
- \mathcal{E}(\boldsymbol{\Sigma}) = - \mathsf{E}_g(\log g) &= \frac{D+D\log(2\pi) + \log |\boldsymbol{\Sigma}|}{2},
+ \mathcal{E}(\boldsymbol{\Sigma}) = - \mathsf{E}_g(\log g) &= \frac{p+p\log(2\pi) + \log |\boldsymbol{\Sigma}|}{2}.
 \end{align*}
-and only depends on $\boldsymbol{\Sigma}$.
 
 
 ## Eigendecomposition
@@ -799,7 +797,7 @@ Other operations on matrices are defined analogously:
 \exp(\boldsymbol{\Sigma})&= \mathbf{V}\mathrm{diag}\{ \exp(\boldsymbol{\lambda})\}\mathbf{V}^\top \\
 \log(\boldsymbol{\Sigma}) &= \mathbf{V}\mathrm{diag}\{ \log(\boldsymbol{\lambda})\}\mathbf{V}^\top
 \end{align*}
-The symmetrization operator is $$\mathsf{symm}(\mathbf{X}) = \frac{1}{2}(\mathbf{X} + \mathbf{X}^\top.$$
+The symmetrization operator is $$\mathsf{symm}(\mathbf{X}) = \frac{1}{2}(\mathbf{X} + \mathbf{X})^\top.$$
 
 ## Gaussian scale
 
