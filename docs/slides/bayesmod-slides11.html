@@ -6,8 +6,8 @@
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.9.36">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.19">
 
   <meta name="author" content="Léo Belzile">
   <title>Bayesian modelling</title>
@@ -20,10 +20,13 @@
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -156,12 +159,12 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Léo Belzile 
+Léo Belzile
 </div>
 </div>
 </div>
 
-  <p class="date">Last compiled Sunday Nov 29, 2026</p>
+  <p class="date">Last compiled Tuesday Dec 1, 2026</p>
 </section>
 <section id="variational-inference" class="slide level2">
 <h2>Variational inference</h2>
@@ -175,62 +178,54 @@ Léo Belzile
 <section id="kullbackleibler-divergence" class="slide level2">
 <h2>Kullback–Leibler divergence</h2>
 <div style="font-size: 0.8em;">
-<p>The Kullback–Leibler divergence between densities <span class="math inline">\(f_t(\cdot)\)</span> and <span class="math inline">\(g(\cdot; \boldsymbol{\psi}),\)</span> is <span class="math display">\[\begin{align*}
-\mathsf{KL}(f_t \parallel g) &amp;=\int \log \left(\frac{f_t(\boldsymbol{x})}{g(\boldsymbol{x}; \boldsymbol{\psi})}\right) f_t(\boldsymbol{x}) \mathrm{d} \boldsymbol{x}\\
-&amp;= \int \log f_t(\boldsymbol{x}) f_t(\boldsymbol{x}) \mathrm{d} \boldsymbol{x} - \int \log g(\boldsymbol{x}; \boldsymbol{\psi}) f_t(\boldsymbol{x}) \mathrm{d} \boldsymbol{x}
-\\ &amp;= {\color{#c38f16}{\mathsf{E}_{f_t}\{\log f_t(\boldsymbol{X})\}}} - \mathsf{E}_{f_t}\{\log g(\boldsymbol{X}; \boldsymbol{\psi})\}
+<p>The Kullback–Leibler divergence between densities <span class="math inline">\(f(\cdot)\)</span> and <span class="math inline">\(g(\cdot; \boldsymbol{\psi}),\)</span> is <span class="math display">\[\begin{align*}
+\mathsf{KL}(f \parallel g) &amp;=\int \log \left(\frac{f(\boldsymbol{x})}{g(\boldsymbol{x}; \boldsymbol{\psi})}\right) f(\boldsymbol{x}) \mathrm{d} \boldsymbol{x}\\
+&amp;= \int \log f(\boldsymbol{x}) f(\boldsymbol{x}) \mathrm{d} \boldsymbol{x} - \int \log g(\boldsymbol{x}; \boldsymbol{\psi}) f(\boldsymbol{x}) \mathrm{d} \boldsymbol{x}
+\\ &amp;= {\color{#c38f16}{\mathsf{E}_{f}\{\log f(\boldsymbol{X})\}}} - \mathsf{E}_{f}\{\log g(\boldsymbol{X}; \boldsymbol{\psi})\}
 \end{align*}\]</span> The <span class="math inline">\({\color{#c38f16}{\text{negative entropy}}}\)</span> does not depend on <span class="math inline">\(g(\cdot).\)</span></p>
 </div>
 </section>
 <section id="model-misspecification" class="slide level2">
 <h2>Model misspecification</h2>
 <ul>
-<li>The divergence is strictly positive unless <span class="math inline">\(g(\cdot; \boldsymbol{\psi}) \equiv f_t(\cdot).\)</span></li>
+<li>The divergence is strictly positive unless <span class="math inline">\(g(\cdot; \boldsymbol{\psi}) \equiv f(\cdot).\)</span></li>
 <li>The divergence is not symmetric.</li>
 </ul>
 <p>The Kullback–Leibler divergence notion is central to the study of model misspecification.</p>
 <ul>
-<li>if we fit <span class="math inline">\(g(\cdot)\)</span> when data arise from <span class="math inline">\(f_t,\)</span> the MLE of <span class="math inline">\(\widehat{\boldsymbol{\psi}}\)</span> will be the value of the parameter that minimizes the Kullback–Leibler divergence <span class="math inline">\(\mathsf{KL}(f_t \parallel g)\)</span>.</li>
+<li>if we fit <span class="math inline">\(g(\cdot)\)</span> when data arise from <span class="math inline">\(f,\)</span> the MLE of <span class="math inline">\(\widehat{\boldsymbol{\psi}}\)</span> will be the value of the parameter that minimizes the Kullback–Leibler divergence <span class="math inline">\(\mathsf{KL}(f \parallel g)\)</span>.</li>
 </ul>
 </section>
-<section id="marginal-likelihood" class="slide level2">
-<h2>Marginal likelihood</h2>
-<p>Consider now the problem of approximating the marginal likelihood, sometimes called the evidence, <span class="math display">\[\begin{align*}
-p(\boldsymbol{y}) = \int_{\boldsymbol{\Theta}} p(\boldsymbol{y}, \boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}.
-\end{align*}\]</span> where <span class="math inline">\(p(\boldsymbol{y}, \boldsymbol{\theta})\)</span> is the product of the likelihood times the prior).</p>
+<section id="approximating-density" class="slide level2">
+<h2>Approximating density</h2>
+<p>Consider <span class="math inline">\(g(\boldsymbol{\theta};\boldsymbol{\psi})\)</span> with <span class="math inline">\(\boldsymbol{\psi} \in \mathbb{R}^J\)</span> an approximating density function for the posterior.</p>
+<p>Ideally, we would like to minimize the Kullback–Leibler divergence <span class="math display">\[\mathsf{KL}\left\{p(\boldsymbol{\theta} \mid \boldsymbol{y}) \parallel g(\boldsymbol{\theta};\boldsymbol{\psi})\right\}.\]</span></p>
+<p>However we need the marginal likelihood to compute the expectations!</p>
 </section>
-<section id="approximating-the-marginal-likelihood" class="slide level2">
-<h2>Approximating the marginal likelihood</h2>
-<p>Consider <span class="math inline">\(g(\boldsymbol{\theta};\boldsymbol{\psi})\)</span> with <span class="math inline">\(\boldsymbol{\psi} \in \mathbb{R}^J\)</span> an approximating density function</p>
-<ul>
-<li>whose integral is one over <span class="math inline">\(\boldsymbol{\Theta} \subseteq \mathbb{R}^p\)</span> (normalized density),</li>
-<li>whose support satisfies <span class="math inline">\(\mathrm{supp} (g) \subseteq \mathrm{supp}(p) = \boldsymbol{\Theta}\)</span> (to ensure the Kullback–Leibler divergence is not infinite).</li>
-</ul>
-<p>Objective: minimize the Kullback–Leibler divergence <span class="math display">\[\mathsf{KL}\left\{p(\boldsymbol{\theta} \mid \boldsymbol{y}) \parallel g(\boldsymbol{\theta};\boldsymbol{\psi})\right\}.\]</span></p>
-</section>
-<section id="problems-ahead" class="slide level2">
-<h2>Problems ahead</h2>
-<p>Ideally, we would minimizing the Kullback–Leibler divergence.</p>
-<p>However taking <span class="math inline">\(f_t = p(\boldsymbol{\theta} \mid \boldsymbol{y})\)</span> is not feasible: we need the marginal likelihood to compute the expectation!</p>
-</section>
-<section id="alternative-expression-for-the-marginal-likelihood" class="slide level2">
-<h2>Alternative expression for the marginal likelihood</h2>
-<p>We consider a different objective to bound the marginal likelihood. Write</p>
-<p><span class="math display">\[\begin{align*}
-p(\boldsymbol{y}) =\int_{\boldsymbol{\Theta}}  \frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta};\boldsymbol{\psi})} g(\boldsymbol{\theta};\boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}.
+<section id="marginal-likelihood-redux" class="slide level2">
+<h2>Marginal likelihood, redux</h2>
+<p>Write <span class="math inline">\(p(\boldsymbol{y},  \boldsymbol{\theta}) = p(\boldsymbol{y} \mid \boldsymbol{\theta})p(\boldsymbol{\theta})\)</span> and <span class="math display">\[\begin{align*}
+p(\boldsymbol{y}) &amp;=\int_{\boldsymbol{\Theta}}  p(\boldsymbol{y},  \boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}\\
+&amp; = \int_{\boldsymbol{\Theta}}  \frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta}; \boldsymbol{\psi})} g(\boldsymbol{\theta}; \boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}
+\\&amp;= \mathsf{E}_{g}\left\{\frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta}; \boldsymbol{\psi})}\right\}.
 \end{align*}\]</span></p>
 </section>
 <section id="bounding-the-marginal-likelihood" class="slide level2">
 <h2>Bounding the marginal likelihood</h2>
 <p>For <span class="math inline">\(h(x)\)</span> a convex function, <strong>Jensen’s inequality</strong> implies that <span class="math display">\[h\{\mathsf{E}(X)\} \leq \mathsf{E}\{h(X)\},\]</span> and applying this with <span class="math inline">\(h(x)=-\log(x),\)</span> we get <span class="math display">\[\begin{align*}
--\log p(\boldsymbol{y}) \leq -\int_{\boldsymbol{\Theta}} \log  \left(\frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta};\boldsymbol{\psi})}\right) g(\boldsymbol{\theta};\boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}.
+-\log p(\boldsymbol{y}) &amp;\leq \int_{\boldsymbol{\Theta}} \log  \left(\frac{g(\boldsymbol{\theta};\boldsymbol{\psi})}{p(\boldsymbol{y}, \boldsymbol{\theta})}\right) g(\boldsymbol{\theta};\boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}\\&amp; = \mathsf{KL}\left\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\right\}.
+\end{align*}\]</span></p>
+</section>
+<section id="bounding-the-marginal-likelihood-1" class="slide level2">
+<h2>Bounding the marginal likelihood</h2>
+<p>Note that</p>
+<p><span class="math display">\[\exp\left[-\mathsf{KL}\left\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\right\}\right] \le p(\boldsymbol{y}) \]</span></p>
+<p>We can thus consider the model that minimizes the <strong>reverse Kullback–Leibler divergence</strong>, <span class="math display">\[\begin{align*}
+g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymbol{\psi}} \mathsf{KL}\left\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\right\}.
 \end{align*}\]</span></p>
 </section>
 <section id="evidence-lower-bound" class="slide level2">
 <h2>Evidence lower bound</h2>
-<p>We can thus consider the model that minimizes the <strong>reverse Kullback–Leibler divergence</strong> <span class="math display">\[\begin{align*}
-g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymbol{\psi}} \mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\}.
-\end{align*}\]</span></p>
 <p>Since <span class="math inline">\(p(\boldsymbol{y}, \boldsymbol{\theta}) = p(\boldsymbol{\theta} \mid \boldsymbol{y}) p(\boldsymbol{y})\)</span>, <span class="math display">\[\begin{align*}
 \mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\} &amp;= \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\} - \mathsf{E}_g\{\log p( \boldsymbol{y}, \boldsymbol{\theta})\} \\&amp;\quad+ \log p(\boldsymbol{y}).
 \end{align*}\]</span></p>
@@ -249,7 +244,7 @@ g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymb
 <p>The idea is that we will approximate the density <span class="math display">\[p(\boldsymbol{\theta} \mid \boldsymbol{y}) \approx g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}).\]</span></p>
 <ul>
 <li>the ELBO can be used for model comparison (but we compare bounds…)</li>
-<li>we can sample from <span class="math inline">\(q\)</span> as before.</li>
+<li>we can sample from <span class="math inline">\(g\)</span> to get approximate posterior draws.</li>
 </ul>
 </section>
 <section id="heuristics-of-elbo" class="slide level2">
@@ -288,7 +283,7 @@ g(\boldsymbol{\theta}; \boldsymbol{\psi}) = \prod_{j=1}^M g_j(\boldsymbol{\theta
 <h2>Maximizing the ELBO one step at a time</h2>
 <p><span class="math display">\[\begin{align*}
 \mathsf{ELBO}(g) &amp;= \idotsint \log p(\boldsymbol{y}, \boldsymbol{\theta}) \prod_{j=1}^M g_j(\boldsymbol{\theta}_j)\mathrm{d} \boldsymbol{\theta} \\&amp;\quad- \sum_{j=1}^M \int \log \{ g_j(\boldsymbol{\theta}_j) \} g_j(\boldsymbol{\theta}_j) \mathrm{d}  \boldsymbol{\theta}_j
-\\&amp; \stackrel{\boldsymbol{\theta}_i}{\propto} \mathsf{E}_{g_{j}}\left[\mathsf{E}_{g_{-j}}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\} \right] - \mathsf{E}_{g_j}\left[\log \{ g_j(\boldsymbol{\theta}_j) \}\right]
+\\&amp; \stackrel{\boldsymbol{\theta}_j}{\propto} \mathsf{E}_{g_{j}}\left[\mathsf{E}_{g_{-j}}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\} \right] - \mathsf{E}_{g_j}\left[\log \{ g_j(\boldsymbol{\theta}_j) \}\right]
 \end{align*}\]</span> which is the negative of a Kullback–Leibler divergence.</p>
 </section>
 <section id="optimal-choice-of-approximating-density" class="slide level2">
@@ -328,8 +323,8 @@ Y_i &amp;\sim \mathsf{Gauss}(\mu, \tau^{-1}), \qquad i =1, \ldots, n;\\
 <h2>Variational approximation to Gaussian — precision</h2>
 <p>The optimal precision factor satisfies <span class="math display">\[\begin{align*}
 \ln g^{\star}_{\tau}(\tau) &amp;\propto \log \tau\left(\frac{n+1}{2} + a_0-1\right)   - \tau b_n
-\end{align*}\]</span> Thus a gamma with shape <span class="math inline">\(a_n =a_0 + (n+1)/2\)</span> and rate <span class="math display">\[
-b_n  = b_0  + \frac{\mathsf{E}_{\mu}\left\{\sum_{i=1}^n (y_i-\mu)^2\right\} + \tau_0\mathsf{E}{\mu}\left\{(\mu-\mu_0)^2\right\}}{2}.
+\end{align*}\]</span> i.e., a gamma distributionwith shape <span class="math inline">\(a_n =a_0 + (n+1)/2\)</span> and rate <span class="math display">\[
+b_n  = b_0  + \frac{\mathsf{E}_{\mu}\left\{\sum_{i=1}^n (y_i-\mu)^2\right\} + \tau_0\mathsf{E}_{\mu}\left\{(\mu-\mu_0)^2\right\}}{2}.
 \]</span></p>
 </section>
 <section id="rate-of-the-gamma-for-g_tau" class="slide level2">
@@ -414,13 +409,17 @@ Z_i \mid y_i, \boldsymbol{\beta} &amp;\sim \mathsf{trunc. Gauss}(\mathbf{x}_i\bo
 <li><span class="math inline">\(\mu_{\boldsymbol{Z}}\)</span>, the mean parameter of <span class="math inline">\(\boldsymbol{Z};\)</span></li>
 <li><span class="math inline">\(\mu_{\boldsymbol{\beta}},\)</span> the mean of <span class="math inline">\(\boldsymbol{\beta}.\)</span></li>
 </ul>
-<p>Consider the terms in the posterior proportional to <span class="math inline">\(Z_i\)</span>, where <span class="math display">\[\begin{align*}
-p(z_i \mid \boldsymbol{\beta}, y_i) \propto -\frac{z_i^2 - 2z_i \mathbf{x}_i\boldsymbol{\beta}}{2} \times \mathrm{I}(z_i  \ge 0)^{y_i}\mathrm{I}(z_i &lt;0)^{1-y_i}
-\end{align*}\]</span> which is linear in <span class="math inline">\(\boldsymbol{\beta}\)</span>.</p>
+<p>Consider the terms in the posterior proportional to <span class="math inline">\(Z_i\)</span>,</p>
+<div style="font-size: 0.8em;">
+<p><span class="math display">\[\begin{align*}
+p(z_i \mid \boldsymbol{\beta}, y_i) \propto \exp\left(-\frac{z_i^2 - 2z_i \mathbf{x}_i\boldsymbol{\beta}}{2}\right) \times \mathrm{I}(z_i  \ge 0)^{y_i}\mathrm{I}(z_i &lt;0)^{1-y_i},
+\end{align*}\]</span></p>
+</div>
+<p>which is linear in <span class="math inline">\(\boldsymbol{\beta}\)</span>.</p>
 </section>
 <section id="truncated-gaussian" class="slide level2">
 <h2>Truncated Gaussian</h2>
-<p>The expectation of a univariate truncated Gaussian <span class="math inline">\(Z_i \sim \mathsf{trunc. Gauss}(\mu,\sigma^2, l, u)\)</span> is <span class="math display">\[\begin{align*}
+<p>The expectation of <span class="math inline">\(Z_i \sim \mathsf{trunc. Gauss}(\mu,\sigma^2, l, u)\)</span>, a univariate truncated Gaussian on <span class="math inline">\([l,u],\)</span> is <span class="math display">\[\begin{align*}
 \mathsf{E}(Z_i) = \mu - \sigma\frac{\phi\{(u-\mu/\sigma)\} - \phi\{(l-\mu/\sigma)\}}{\Phi\{(u-\mu/\sigma)\} - \Phi\{(l-\mu/\sigma)\}}.
 \end{align*}\]</span></p>
 </section>
@@ -435,16 +434,18 @@ p(z_i \mid \boldsymbol{\beta}, y_i) \propto -\frac{z_i^2 - 2z_i \mathbf{x}_i\bol
 </section>
 <section id="update-for-regression-parameters" class="slide level2">
 <h2>Update for regression parameters</h2>
-<p>The optimal form for <span class="math inline">\(\boldsymbol{\beta}\)</span> is Gaussian and proceeding similarly, <span class="math display">\[\begin{align*}
-\boldsymbol{\mu}_{\boldsymbol{\beta}} = (\mathbf{X}^\top\mathbf{X} + \mathbf{Q_0})^{-1}(\mathbf{X}\boldsymbol{\mu}_{\boldsymbol{Z}} + \mathbf{Q}_0\boldsymbol{\mu}_0)
-\end{align*}\]</span> where <span class="math inline">\(\boldsymbol{\mu}_{\boldsymbol{Z}} = \mathsf{E}_{\boldsymbol{Z}}(\boldsymbol{Z}).\)</span></p>
-<p>Other parameters of the distribution are known functions of covariates, etc.</p>
+<p>The optimal form for <span class="math inline">\(\boldsymbol{\beta}\)</span> is Gaussian with precision <span class="math display">\[(\mathbf{X}^\top\mathbf{X} + \mathbf{Q_0})\]</span> and mean <span class="math display">\[\begin{align*}
+\boldsymbol{\mu}_{\boldsymbol{\beta}} = (\mathbf{X}^\top\mathbf{X} + \mathbf{Q_0})^{-1}(\mathbf{X}\boldsymbol{\mu}_{\boldsymbol{Z}} + \mathbf{Q}_0\boldsymbol{\mu}_0),
+\end{align*}\]</span> with <span class="math inline">\(\boldsymbol{\mu}_{\boldsymbol{Z}} = \mathsf{E}_{\boldsymbol{Z}}(\boldsymbol{Z}),\)</span></p>
 <!--
-The ELBO is
+
+# ELBO for probit regression
+
 \begin{align*}
-\mathsf{ELBO} = -\frac{1}{2}(\boldsymbol{z} - \mathbf{X}\boldsymbol{\beta})^\top(\boldsymbol{z} - \mathbf{X}\boldsymbol{\beta})\right\} \times \prod_{i=1}^n \mathrm{I}(z_i > 0)^{y_i}\mathrm{I}(z_i \le 0)^{1-y_i}
+\mathsf{ELBO} = -\frac{1}{2}\left\{(\boldsymbol{z} - \mathbf{X}\boldsymbol{\beta})^\top(\boldsymbol{z} - \mathbf{X}\boldsymbol{\beta})\right\} \times \prod_{i=1}^n \mathrm{I}(z_i > 0)^{y_i}\mathrm{I}(z_i \le 0)^{1-y_i}
 \end{align*}
 where use the fact $\mathsf{E}_{Z_i}\{\mathrm{I}(z_i \le 0)\}=$that the entropy of a $p$-dimensional multivariate Gaussian random vector with precision $\mathbf{Q}$ is $p/2\{1+\log(2\pi)\} - \log |\mathbf{Q}|/2.$
+
 -->
 </section>
 <section id="example" class="slide level2">
@@ -534,8 +535,8 @@ Figure&nbsp;4: ELBO (left) and marginal density approximation with true density 
 </section>
 <section id="gaussian-entropy" class="slide level2">
 <h2>Gaussian entropy</h2>
-<p>The entropy of the multivariate Gaussian with mean <span class="math inline">\(\boldsymbol{\mu}\)</span> and covariance <span class="math inline">\(\boldsymbol{\Sigma} = \mathbf{LL}^\top\)</span>, where <span class="math inline">\(\mathbf{L}\)</span> is a lower triangular matrix, is <span class="math display">\[\begin{align*}
-\mathcal{E}(\mathbf{L}) = - \mathsf{E}_g(\log g) &amp;= \frac{D+D\log(2\pi) + \log |\mathbf{LL}^\top|}{2},
+<p>The entropy of the multivariate Gaussian with mean <span class="math inline">\(\boldsymbol{\mu}\)</span> and covariance <span class="math inline">\(\boldsymbol{\Sigma}\)</span> is <span class="math display">\[\begin{align*}
+\mathcal{E}(\boldsymbol{\Sigma}) = - \mathsf{E}_g(\log g) &amp;= \frac{D+D\log(2\pi) + \log |\boldsymbol{\Sigma}|}{2},
 \end{align*}\]</span> and only depends on <span class="math inline">\(\boldsymbol{\Sigma}\)</span>.</p>
 </section>
 <section id="eigendecomposition" class="slide level2">
@@ -551,18 +552,17 @@ Figure&nbsp;4: ELBO (left) and marginal density approximation with true density 
 <section id="operations-on-matrices" class="slide level2">
 <h2>Operations on matrices</h2>
 <p>Other operations on matrices are defined analogously:</p>
-<ul>
-<li><span class="math inline">\(\exp(\boldsymbol{\Sigma}) = \mathbf{V}\mathrm{diag}\{ \exp(\boldsymbol{\lambda})\}\mathbf{V}^\top\)</span></li>
-<li><span class="math inline">\(\log(\boldsymbol{\Sigma}) = \mathbf{V}\mathrm{diag}\{ \log(\boldsymbol{\lambda})\}\mathbf{V}^\top\)</span></li>
-<li>The symmetrization operator is <span class="math inline">\(\mathsf{symm}(\mathbf{X}) = (\mathbf{X} + \mathbf{X}^\top)/2.\)</span></li>
-</ul>
+<p><span class="math display">\[\begin{align*}
+\exp(\boldsymbol{\Sigma})&amp;= \mathbf{V}\mathrm{diag}\{ \exp(\boldsymbol{\lambda})\}\mathbf{V}^\top \\
+\log(\boldsymbol{\Sigma}) &amp;= \mathbf{V}\mathrm{diag}\{ \log(\boldsymbol{\lambda})\}\mathbf{V}^\top
+\end{align*}\]</span> The symmetrization operator is <span class="math display">\[\mathsf{symm}(\mathbf{X}) = \frac{1}{2}(\mathbf{X} + \mathbf{X}^\top.\]</span></p>
 </section>
 <section id="gaussian-scale" class="slide level2">
 <h2>Gaussian scale</h2>
 <p>Since the Gaussian is a location-scale family, we can write <span class="math inline">\(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z},\)</span> in terms of a standardized Gaussian, <span class="math display">\[\begin{align*}
-\mathsf{ELBO} = \mathsf{E}_{\boldsymbol{Z}}\left\{ p\{\boldsymbol{y}, \boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\right\} + c
-\\\approx \frac{1}{B}\sum_{b=1}^B p\{\boldsymbol{y}, \boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}_i\} + c
-\end{align*}\]</span> for <span class="math inline">\(\boldsymbol{Z}_1, \ldots, \boldsymbol{Z}_b \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p),\)</span> with <span class="math inline">\(c=p\{\log(2\pi)+1\}/2 + \mathrm{trace}(\mathbf{M})\)</span>.</p>
+\mathsf{ELBO} = \mathsf{E}_{\boldsymbol{Z}}\left[ p\{\boldsymbol{y}, \boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\}\right] + \mathcal{E}(\mathbf{M})
+\\\approx \frac{1}{B}\sum_{b=1}^B p\{\boldsymbol{y}, \boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}_i\} + \mathcal{E}(\mathbf{M})
+\end{align*}\]</span> for <span class="math inline">\(\boldsymbol{Z}_1, \ldots, \boldsymbol{Z}_b \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p),\)</span> with <span class="math display">\[\mathcal{E}(\mathbf{M})=p\{\log(2\pi)+1\}/2 + \mathrm{trace}(\mathbf{M}).\]</span></p>
 </section>
 <section id="gradients-of-the-elbo" class="slide level2">
 <h2>Gradients of the ELBO</h2>
@@ -597,11 +597,11 @@ p(\boldsymbol{y}, \boldsymbol{\zeta}) = p\left\{T^{-1}(\boldsymbol{\zeta}), \bol
 </section>
 <section id="chain-rule" class="slide level2">
 <h2>Chain rule</h2>
-<p>If <span class="math inline">\(\boldsymbol{\theta} = T^{-1}(\boldsymbol{\zeta})\)</span> and <span class="math inline">\(\boldsymbol{\zeta} = \boldsymbol{\mu} + \mathbf{L}\boldsymbol{z},\)</span> we have for <span class="math inline">\(\boldsymbol{\psi}\)</span> equal to either <span class="math inline">\(\boldsymbol{\mu}\)</span> or <span class="math inline">\(\mathbf{L}\)</span>, using the chain rule, <span class="math display">\[\begin{align*}
+<p>If <span class="math inline">\(\boldsymbol{\theta} = T^{-1}(\boldsymbol{\zeta})\)</span> and <span class="math inline">\(\boldsymbol{\zeta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{z},\)</span> we have for <span class="math inline">\(\boldsymbol{\psi}\)</span> equal to either <span class="math inline">\(\boldsymbol{\mu}\)</span> or <span class="math inline">\(\mathbf{M}\)</span>, using the chain rule, <span class="math display">\[\begin{align*}
 &amp; \frac{\partial}{\partial \boldsymbol{\psi}}\log p(\boldsymbol{y}, \boldsymbol{\theta})
 \\&amp;\quad  = \frac{\partial \log p(\boldsymbol{y}, \boldsymbol{\theta})}{\partial \boldsymbol{\theta}}
    \times \frac{\partial T^{-1}(\boldsymbol{\zeta})}{\partial \boldsymbol{\zeta}}
-\times \frac{\partial (\boldsymbol{\mu} + \mathbf{L}\boldsymbol{z})}{\partial \boldsymbol{\psi}}
+\times \frac{\partial (\boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{z})}{\partial \boldsymbol{\psi}}
 \end{align*}\]</span></p>
 </section>
 <section id="quality-of-approximation" class="slide level2">
@@ -640,8 +640,8 @@ p(\boldsymbol{y}, \boldsymbol{\zeta}) = p\left\{T^{-1}(\boldsymbol{\zeta}), \bol
 <p>Further references not covered include</p>
 <ul>
 <li>Auto-Encoding Variational Bayes <span class="citation" data-cites="Kingma.Welling:2014">(<a href="#/references" role="doc-biblioref" onclick="">Kingma &amp; Welling, 2014</a>)</span></li>
-<li>Normalizing flow <span class="citation" data-cites="Rezende.Mohamed:2015">Papamakarios et al. (<a href="#/references" role="doc-biblioref" onclick="">2021</a>)</span></li>
-<li>Least square variational inference <span class="citation" data-cites="LeFay.Chopin.Barthelme:2026">(<a href="#/references" role="doc-biblioref" onclick="">Le Fay et al., 2026</a>)</span></li>
+<li>Normalizing flow <span class="citation" data-cites="Rezende.Mohamed:2015 Papamakarios:2021">(<a href="#/references" role="doc-biblioref" onclick="">Papamakarios et al., 2021</a>; <a href="#/references" role="doc-biblioref" onclick="">Rezende &amp; Mohamed, 2015</a>)</span></li>
+<li>Least squares variational inference <span class="citation" data-cites="LeFay.Chopin.Barthelme:2026">(<a href="#/references" role="doc-biblioref" onclick="">Le Fay et al., 2026</a>)</span></li>
 </ul>
 </section>
 <section id="summary-13" class="slide level2">
@@ -897,7 +897,7 @@ Rezende, D., &amp; Mohamed, S. (2015). Variational inference with normalizing fl
         margin: 0.1,
 
         math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],

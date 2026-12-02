@@ -57,11 +57,11 @@ options(digits = 3, width = 75)
 
 ::: {style="font-size: 0.8em;"}
 
-The Kullback--Leibler divergence between densities $f_t(\cdot)$ and $g(\cdot; \boldsymbol{\psi}),$ is
+The Kullback--Leibler divergence between densities $f(\cdot)$ and $g(\cdot; \boldsymbol{\psi}),$ is
 \begin{align*}
-\mathsf{KL}(f_t \parallel g) &=\int \log \left(\frac{f_t(\boldsymbol{x})}{g(\boldsymbol{x}; \boldsymbol{\psi})}\right) f_t(\boldsymbol{x}) \mathrm{d} \boldsymbol{x}\\
-&= \int \log f_t(\boldsymbol{x}) f_t(\boldsymbol{x}) \mathrm{d} \boldsymbol{x} - \int \log g(\boldsymbol{x}; \boldsymbol{\psi}) f_t(\boldsymbol{x}) \mathrm{d} \boldsymbol{x}
-\\ &= {\color{#c38f16}{\mathsf{E}_{f_t}\{\log f_t(\boldsymbol{X})\}}} - \mathsf{E}_{f_t}\{\log g(\boldsymbol{X}; \boldsymbol{\psi})\}
+\mathsf{KL}(f \parallel g) &=\int \log \left(\frac{f(\boldsymbol{x})}{g(\boldsymbol{x}; \boldsymbol{\psi})}\right) f(\boldsymbol{x}) \mathrm{d} \boldsymbol{x}\\
+&= \int \log f(\boldsymbol{x}) f(\boldsymbol{x}) \mathrm{d} \boldsymbol{x} - \int \log g(\boldsymbol{x}; \boldsymbol{\psi}) f(\boldsymbol{x}) \mathrm{d} \boldsymbol{x}
+\\ &= {\color{#c38f16}{\mathsf{E}_{f}\{\log f(\boldsymbol{X})\}}} - \mathsf{E}_{f}\{\log g(\boldsymbol{X}; \boldsymbol{\psi})\}
 \end{align*}
 The ${\color{#c38f16}{\text{negative entropy}}}$ does not depend on $g(\cdot).$
 
@@ -70,67 +70,57 @@ The ${\color{#c38f16}{\text{negative entropy}}}$ does not depend on $g(\cdot).$
 ## Model misspecification
 
 
-- The divergence is strictly positive unless $g(\cdot; \boldsymbol{\psi}) \equiv f_t(\cdot).$
+- The divergence is strictly positive unless $g(\cdot; \boldsymbol{\psi}) \equiv f(\cdot).$
 - The divergence is not symmetric.
 
 
 The Kullback--Leibler divergence notion is central to the study of model misspecification.
 
-- if we fit $g(\cdot)$ when data arise from $f_t,$ the MLE of $\widehat{\boldsymbol{\psi}}$ will be the value of the parameter that minimizes the  Kullback--Leibler divergence $\mathsf{KL}(f_t \parallel g)$.
+- if we fit $g(\cdot)$ when data arise from $f,$ the MLE of $\widehat{\boldsymbol{\psi}}$ will be the value of the parameter that minimizes the  Kullback--Leibler divergence $\mathsf{KL}(f \parallel g)$.
 
 
 
-## Marginal likelihood
+## Approximating density
 
-Consider now the problem of approximating the marginal likelihood, sometimes called the evidence,
+Consider $g(\boldsymbol{\theta};\boldsymbol{\psi})$ with $\boldsymbol{\psi} \in \mathbb{R}^J$ an approximating density function for the posterior. 
+
+Ideally, we would like to minimize the Kullback--Leibler divergence $$\mathsf{KL}\left\{p(\boldsymbol{\theta} \mid \boldsymbol{y}) \parallel g(\boldsymbol{\theta};\boldsymbol{\psi})\right\}.$$
+
+However we need the marginal likelihood to compute the expectations!
+
+
+## Marginal likelihood, redux
+
+
+Write $p(\boldsymbol{y},  \boldsymbol{\theta}) = p(\boldsymbol{y} \mid \boldsymbol{\theta})p(\boldsymbol{\theta})$ and
 \begin{align*}
-p(\boldsymbol{y}) = \int_{\boldsymbol{\Theta}} p(\boldsymbol{y}, \boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}.
+p(\boldsymbol{y}) &=\int_{\boldsymbol{\Theta}}  p(\boldsymbol{y},  \boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}\\
+& = \int_{\boldsymbol{\Theta}}  \frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta}; \boldsymbol{\psi})} g(\boldsymbol{\theta}; \boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}
+\\&= \mathsf{E}_{g}\left\{\frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta}; \boldsymbol{\psi})}\right\}.
 \end{align*}
-where $p(\boldsymbol{y}, \boldsymbol{\theta})$ is the product of the likelihood times the prior).
 
-## Approximating the marginal likelihood
-
-Consider $g(\boldsymbol{\theta};\boldsymbol{\psi})$ with $\boldsymbol{\psi} \in \mathbb{R}^J$ an approximating density function 
-
-- whose integral is one over $\boldsymbol{\Theta} \subseteq \mathbb{R}^p$ (normalized density),
-- whose support satisfies $\mathrm{supp} (g) \subseteq \mathrm{supp}(p) = \boldsymbol{\Theta}$ (to ensure the Kullback--Leibler divergence is not infinite).
-
-Objective: minimize the Kullback--Leibler divergence $$\mathsf{KL}\left\{p(\boldsymbol{\theta} \mid \boldsymbol{y}) \parallel g(\boldsymbol{\theta};\boldsymbol{\psi})\right\}.$$
-
-## Problems ahead
-
-Ideally, we would minimizing the Kullback--Leibler divergence. 
-
-
-However taking $f_t = p(\boldsymbol{\theta} \mid \boldsymbol{y})$ is not feasible: we need the marginal likelihood
-to compute the expectation!
-
-
-## Alternative expression for the marginal likelihood
-
-
-We consider a different objective to bound the marginal likelihood. Write
-
-
-\begin{align*}
-p(\boldsymbol{y}) =\int_{\boldsymbol{\Theta}}  \frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta};\boldsymbol{\psi})} g(\boldsymbol{\theta};\boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}.
-\end{align*}
 
 ## Bounding the marginal likelihood
 
 
 For $h(x)$ a convex function, **Jensen's inequality** implies that $$h\{\mathsf{E}(X)\} \leq \mathsf{E}\{h(X)\},$$ and applying this with $h(x)=-\log(x),$ we get
 \begin{align*}
--\log p(\boldsymbol{y}) \leq -\int_{\boldsymbol{\Theta}} \log  \left(\frac{p(\boldsymbol{y}, \boldsymbol{\theta})}{g(\boldsymbol{\theta};\boldsymbol{\psi})}\right) g(\boldsymbol{\theta};\boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}.
+-\log p(\boldsymbol{y}) &\leq \int_{\boldsymbol{\Theta}} \log  \left(\frac{g(\boldsymbol{\theta};\boldsymbol{\psi})}{p(\boldsymbol{y}, \boldsymbol{\theta})}\right) g(\boldsymbol{\theta};\boldsymbol{\psi}) \mathrm{d} \boldsymbol{\theta}\\& = \mathsf{KL}\left\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\right\}.
 \end{align*}
 
+
+## Bounding the marginal likelihood
+
+Note that 
+
+$$\exp\left[-\mathsf{KL}\left\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\right\}\right] \le p(\boldsymbol{y}) $$
+
+We can thus consider the model that minimizes the **reverse Kullback--Leibler divergence**,
+\begin{align*}
+g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymbol{\psi}} \mathsf{KL}\left\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\right\}.
+\end{align*}
 
 ## Evidence lower bound
-
-We can thus consider the model that minimizes the **reverse Kullback--Leibler divergence**
-\begin{align*}
-g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymbol{\psi}} \mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\}.
-\end{align*}
 
 Since $p(\boldsymbol{y}, \boldsymbol{\theta}) = p(\boldsymbol{\theta} \mid \boldsymbol{y}) p(\boldsymbol{y})$, 
 \begin{align*}
@@ -155,7 +145,7 @@ The ELBO is a lower bound for the marginal likelihood because a Kullback--Leible
 The idea is that we will approximate the density $$p(\boldsymbol{\theta} \mid \boldsymbol{y}) \approx g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}).$$
 
 - the ELBO can be used for model comparison (but we compare bounds...)
-- we can sample from $q$ as before.
+- we can sample from $g$ to get approximate posterior draws.
 
 ## Heuristics of ELBO
 
@@ -230,7 +220,7 @@ we obtain a **mean-field** approximation.
 
 \begin{align*}
 \mathsf{ELBO}(g) &= \idotsint \log p(\boldsymbol{y}, \boldsymbol{\theta}) \prod_{j=1}^M g_j(\boldsymbol{\theta}_j)\mathrm{d} \boldsymbol{\theta} \\&\quad- \sum_{j=1}^M \int \log \{ g_j(\boldsymbol{\theta}_j) \} g_j(\boldsymbol{\theta}_j) \mathrm{d}  \boldsymbol{\theta}_j
- \\& \stackrel{\boldsymbol{\theta}_i}{\propto} \mathsf{E}_{g_{j}}\left[\mathsf{E}_{g_{-j}}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\} \right] - \mathsf{E}_{g_j}\left[\log \{ g_j(\boldsymbol{\theta}_j) \}\right]
+ \\& \stackrel{\boldsymbol{\theta}_j}{\propto} \mathsf{E}_{g_{j}}\left[\mathsf{E}_{g_{-j}}\left\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\right\} \right] - \mathsf{E}_{g_j}\left[\log \{ g_j(\boldsymbol{\theta}_j) \}\right]
 \end{align*}
 which is the negative of a Kullback--Leibler divergence.
 
@@ -283,9 +273,9 @@ The optimal precision factor satisfies
 \begin{align*}
  \ln g^{\star}_{\tau}(\tau) &\propto \log \tau\left(\frac{n+1}{2} + a_0-1\right)   - \tau b_n
 \end{align*}
-Thus a gamma with shape $a_n =a_0 + (n+1)/2$ and rate 
+i.e., a gamma distributionwith shape $a_n =a_0 + (n+1)/2$ and rate 
 $$
-b_n  = b_0  + \frac{\mathsf{E}_{\mu}\left\{\sum_{i=1}^n (y_i-\mu)^2\right\} + \tau_0\mathsf{E}{\mu}\left\{(\mu-\mu_0)^2\right\}}{2}.
+b_n  = b_0  + \frac{\mathsf{E}_{\mu}\left\{\sum_{i=1}^n (y_i-\mu)^2\right\} + \tau_0\mathsf{E}_{\mu}\left\{(\mu-\mu_0)^2\right\}}{2}.
 $$
 
 ## Rate of the gamma for $g_\tau$
@@ -511,15 +501,19 @@ The model depends on
 - $\mu_{\boldsymbol{Z}}$, the mean parameter of $\boldsymbol{Z};$
 - $\mu_{\boldsymbol{\beta}},$ the mean of $\boldsymbol{\beta}.$
 
-Consider the terms in the posterior proportional to $Z_i$, where 
+Consider the terms in the posterior proportional to $Z_i$, 
+
+::: {style="font-size: 0.8em;"}
 \begin{align*}
-p(z_i \mid \boldsymbol{\beta}, y_i) \propto -\frac{z_i^2 - 2z_i \mathbf{x}_i\boldsymbol{\beta}}{2} \times \mathrm{I}(z_i  \ge 0)^{y_i}\mathrm{I}(z_i <0)^{1-y_i}
+p(z_i \mid \boldsymbol{\beta}, y_i) \propto \exp\left(-\frac{z_i^2 - 2z_i \mathbf{x}_i\boldsymbol{\beta}}{2}\right) \times \mathrm{I}(z_i  \ge 0)^{y_i}\mathrm{I}(z_i <0)^{1-y_i},
 \end{align*}
+:::
+
 which is linear in $\boldsymbol{\beta}$. 
 
 ## Truncated Gaussian
 
-The expectation of a univariate truncated Gaussian $Z_i \sim \mathsf{trunc. Gauss}(\mu,\sigma^2, l, u)$ is 
+The expectation of $Z_i \sim \mathsf{trunc. Gauss}(\mu,\sigma^2, l, u)$, a univariate truncated Gaussian on $[l,u],$ is 
 \begin{align*}
 \mathsf{E}(Z_i) = \mu - \sigma\frac{\phi\{(u-\mu/\sigma)\} - \phi\{(l-\mu/\sigma)\}}{\Phi\{(u-\mu/\sigma)\} - \Phi\{(l-\mu/\sigma)\}}.
 \end{align*}
@@ -537,22 +531,24 @@ since the Gaussian density is symmetric, whence $\phi(x)=\phi(-x).$
 
 ## Update for regression parameters
 
-The optimal form for $\boldsymbol{\beta}$ is Gaussian and  proceeding similarly,
+The optimal form for $\boldsymbol{\beta}$ is Gaussian with precision
+$$(\mathbf{X}^\top\mathbf{X} + \mathbf{Q_0})$$
+and mean
 \begin{align*}
-\boldsymbol{\mu}_{\boldsymbol{\beta}} = (\mathbf{X}^\top\mathbf{X} + \mathbf{Q_0})^{-1}(\mathbf{X}\boldsymbol{\mu}_{\boldsymbol{Z}} + \mathbf{Q}_0\boldsymbol{\mu}_0)
+\boldsymbol{\mu}_{\boldsymbol{\beta}} = (\mathbf{X}^\top\mathbf{X} + \mathbf{Q_0})^{-1}(\mathbf{X}\boldsymbol{\mu}_{\boldsymbol{Z}} + \mathbf{Q}_0\boldsymbol{\mu}_0),
 \end{align*}
-where $\boldsymbol{\mu}_{\boldsymbol{Z}} = \mathsf{E}_{\boldsymbol{Z}}(\boldsymbol{Z}).$
-
-Other parameters of the distribution are known functions of covariates, etc. 
+with $\boldsymbol{\mu}_{\boldsymbol{Z}} = \mathsf{E}_{\boldsymbol{Z}}(\boldsymbol{Z}),$
 
 <!--
-The ELBO is
+
+# ELBO for probit regression
+
 \begin{align*}
-\mathsf{ELBO} = -\frac{1}{2}(\boldsymbol{z} - \mathbf{X}\boldsymbol{\beta})^\top(\boldsymbol{z} - \mathbf{X}\boldsymbol{\beta})\right\} \times \prod_{i=1}^n \mathrm{I}(z_i > 0)^{y_i}\mathrm{I}(z_i \le 0)^{1-y_i}
+\mathsf{ELBO} = -\frac{1}{2}\left\{(\boldsymbol{z} - \mathbf{X}\boldsymbol{\beta})^\top(\boldsymbol{z} - \mathbf{X}\boldsymbol{\beta})\right\} \times \prod_{i=1}^n \mathrm{I}(z_i > 0)^{y_i}\mathrm{I}(z_i \le 0)^{1-y_i}
 \end{align*}
 where use the fact $\mathsf{E}_{Z_i}\{\mathrm{I}(z_i \le 0)\}=$that the entropy of a $p$-dimensional multivariate Gaussian random vector with precision $\mathbf{Q}$ is $p/2\{1+\log(2\pi)\} - \log |\mathbf{Q}|/2.$
--->
 
+-->
 
 ```{r}
 #| eval: true
@@ -776,9 +772,9 @@ The full approximation is of course more flexible, but is more expensive to comp
 
 ## Gaussian entropy
 
-The entropy of the multivariate Gaussian with mean $\boldsymbol{\mu}$ and covariance $\boldsymbol{\Sigma} = \mathbf{LL}^\top$, where $\mathbf{L}$ is a lower triangular matrix, is
+The entropy of the multivariate Gaussian with mean $\boldsymbol{\mu}$ and covariance $\boldsymbol{\Sigma}$ is
 \begin{align*}
- \mathcal{E}(\mathbf{L}) = - \mathsf{E}_g(\log g) &= \frac{D+D\log(2\pi) + \log |\mathbf{LL}^\top|}{2},
+ \mathcal{E}(\boldsymbol{\Sigma}) = - \mathsf{E}_g(\log g) &= \frac{D+D\log(2\pi) + \log |\boldsymbol{\Sigma}|}{2},
 \end{align*}
 and only depends on $\boldsymbol{\Sigma}$.
 
@@ -799,19 +795,20 @@ Most operations on the matrix only affect the eigenvalues $\lambda_1, \ldots, \l
 ##  Operations on matrices 
 Other operations on matrices are defined analogously: 
 
-- $\exp(\boldsymbol{\Sigma}) = \mathbf{V}\mathrm{diag}\{ \exp(\boldsymbol{\lambda})\}\mathbf{V}^\top$ 
-- $\log(\boldsymbol{\Sigma}) = \mathbf{V}\mathrm{diag}\{ \log(\boldsymbol{\lambda})\}\mathbf{V}^\top$
-- 
-The symmetrization operator is $\mathsf{symm}(\mathbf{X}) = (\mathbf{X} + \mathbf{X}^\top)/2.$
+\begin{align*}
+\exp(\boldsymbol{\Sigma})&= \mathbf{V}\mathrm{diag}\{ \exp(\boldsymbol{\lambda})\}\mathbf{V}^\top \\
+\log(\boldsymbol{\Sigma}) &= \mathbf{V}\mathrm{diag}\{ \log(\boldsymbol{\lambda})\}\mathbf{V}^\top
+\end{align*}
+The symmetrization operator is $$\mathsf{symm}(\mathbf{X}) = \frac{1}{2}(\mathbf{X} + \mathbf{X}^\top.$$
 
 ## Gaussian scale
 
 Since the Gaussian is a location-scale family, we can write $\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z},$ in terms of a standardized Gaussian,
 \begin{align*}
-\mathsf{ELBO} = \mathsf{E}_{\boldsymbol{Z}}\left\{ p\{\boldsymbol{y}, \boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\right\} + c 
-\\\approx \frac{1}{B}\sum_{b=1}^B p\{\boldsymbol{y}, \boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}_i\} + c
+\mathsf{ELBO} = \mathsf{E}_{\boldsymbol{Z}}\left[ p\{\boldsymbol{y}, \boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\}\right] + \mathcal{E}(\mathbf{M}) 
+\\\approx \frac{1}{B}\sum_{b=1}^B p\{\boldsymbol{y}, \boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}_i\} + \mathcal{E}(\mathbf{M})
 \end{align*}
-for $\boldsymbol{Z}_1, \ldots, \boldsymbol{Z}_b \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p),$ with $c=p\{\log(2\pi)+1\}/2 + \mathrm{trace}(\mathbf{M})$.
+for $\boldsymbol{Z}_1, \ldots, \boldsymbol{Z}_b \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p),$ with $$\mathcal{E}(\mathbf{M})=p\{\log(2\pi)+1\}/2 + \mathrm{trace}(\mathbf{M}).$$
 
 ## Gradients of the ELBO
 
@@ -825,6 +822,7 @@ The gradient of the ELBO are
 \end{align*}
 
 where $\nabla_{\boldsymbol{\theta}} \log p(\boldsymbol{y}, \boldsymbol{\theta})$ is gradient of the joint log density with respect to $\boldsymbol{\theta}.$
+
 :::
 
 ## Gradients of ELBO for location-scale families
@@ -860,12 +858,12 @@ and
 
 ## Chain rule
 
-If $\boldsymbol{\theta} = T^{-1}(\boldsymbol{\zeta})$ and $\boldsymbol{\zeta} = \boldsymbol{\mu} + \mathbf{L}\boldsymbol{z},$ we have for $\boldsymbol{\psi}$ equal to either $\boldsymbol{\mu}$ or $\mathbf{L}$, using the chain rule,
+If $\boldsymbol{\theta} = T^{-1}(\boldsymbol{\zeta})$ and $\boldsymbol{\zeta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{z},$ we have for $\boldsymbol{\psi}$ equal to either $\boldsymbol{\mu}$ or $\mathbf{M}$, using the chain rule,
 \begin{align*}
  & \frac{\partial}{\partial \boldsymbol{\psi}}\log p(\boldsymbol{y}, \boldsymbol{\theta})
  \\&\quad  = \frac{\partial \log p(\boldsymbol{y}, \boldsymbol{\theta})}{\partial \boldsymbol{\theta}}
    \times \frac{\partial T^{-1}(\boldsymbol{\zeta})}{\partial \boldsymbol{\zeta}}
-\times \frac{\partial (\boldsymbol{\mu} + \mathbf{L}\boldsymbol{z})}{\partial \boldsymbol{\psi}}
+\times \frac{\partial (\boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{z})}{\partial \boldsymbol{\psi}}
 \end{align*}
 
 
@@ -909,8 +907,8 @@ The speed of convergence of the stochastic gradient descent depends on multiple 
 Further references not covered include
 
 - Auto-Encoding Variational Bayes [@Kingma.Welling:2014]
-- Normalizing flow [@Rezende.Mohamed:2015, @Papamakarios:2021]
-- Least square variational inference [@LeFay.Chopin.Barthelme:2026]
+- Normalizing flow [@Rezende.Mohamed:2015; @Papamakarios:2021]
+- Least squares variational inference [@LeFay.Chopin.Barthelme:2026]
 
 
 ## Summary (1/3)
