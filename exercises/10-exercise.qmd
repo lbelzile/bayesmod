@@ -18,12 +18,14 @@ $\mu_k \sim \mathsf{Gauss}(0, 100)$, $\tau_k \sim \mathsf{Gamma}(a, b)$ for $k=1
 
 To help with inference, we introduce auxiliary variables $\boldsymbol{U}_1, \ldots, \boldsymbol{U}_n$ where $\boldsymbol{U}_i \sim \mathsf{multinom}(1, \boldsymbol{w})$ that indicates which cluster component the model belongs to, and $\omega_k = \Pr(U_{ik}=1).$
 
-The parameters and latent variables for the posterior of interest are $\boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{w}$ and $\mathbf{U}.$ Consider a factorized decomposition in which each component is independent of the others, $q_{\boldsymbol{w}}(\boldsymbol{w})q_{\boldsymbol{\mu}}(\boldsymbol{\mu})q_{\boldsymbol{\tau}}(\boldsymbol{\tau}) g(\boldsymbol{U}).$
+The parameters and latent variables for the posterior of interest are $\boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{w}$ and $\boldsymbol{U}.$ Consider a factorized decomposition in which each component is independent of the others, $q_{\boldsymbol{w}}(\boldsymbol{w})q_{\boldsymbol{\mu}}(\boldsymbol{\mu})q_{\boldsymbol{\tau}}(\boldsymbol{\tau}) g(\boldsymbol{U}).$
 
 1. Apply the coordinate ascent algorithm to obtain the distribution for the optimal components.
 2. Write down an expression for the ELBO.
 3. Run the algorithm for the `geyser` data from `MASS` **R** package for $K=2$ until convergence with $\alpha=0.1, a=b=0.01.$ Repeat multiple times with different initializations and save the ELBO for each run.
 4. Repeat these steps for $K=2, \ldots, 6$ and plot the ELBO as a function of $K$. Comment on the optimal number of cluster components suggested by the approximation to the marginal likelihood.
+
+<!--
 
 ## Exercise 10.3 
 
@@ -41,3 +43,4 @@ Fit the model using variational inference
 2. Assume a full-rank Gaussian approximation for the pair $(\alpha, \beta)$ and run stochastic gradient descent using ADVI.
 3. Plot the ELBO and the posterior distribution; compare with the results of your Gibbs sampler from Assignement 2.
  
+-->

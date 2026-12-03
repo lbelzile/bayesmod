@@ -26,27 +26,7 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for citations */
-div.csl-bib-body { }
-div.csl-entry {
-  clear: both;
-  margin-bottom: 0em;
-}
-.hanging-indent div.csl-entry {
-  margin-left:2em;
-  text-indent:-2em;
-}
-div.csl-left-margin {
-  min-width:2em;
-  float:left;
-}
-div.csl-right-inline {
-  margin-left:2em;
-  padding-left:1em;
-}
-div.csl-indent {
-  margin-left: 2em;
-}</style>
+</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -346,7 +326,6 @@ window.Quarto = {
   <ul>
   <li><a href="#exercise-10.1" id="toc-exercise-10.1" class="nav-link active" data-scroll-target="#exercise-10.1">Exercise 10.1</a></li>
   <li><a href="#exercise-10.2" id="toc-exercise-10.2" class="nav-link" data-scroll-target="#exercise-10.2">Exercise 10.2</a></li>
-  <li><a href="#exercise-10.3" id="toc-exercise-10.3" class="nav-link" data-scroll-target="#exercise-10.3">Exercise 10.3</a></li>
   </ul>
 </nav>
     </div>
@@ -382,37 +361,38 @@ window.Quarto = {
 \sum_{k=1}^{K} w_k \left(\frac{\tau_k}{2\pi}\right)^{1/2}\exp \left\{-\frac{\tau_k}{2}(y_i-\mu_k)^2\right\}
 \end{align*}\]</span> where <span class="math inline">\(\boldsymbol{w} \in \mathbb{S}_{K-1}\)</span> are positive weights that sum to one, meaning <span class="math inline">\(w_1 + \cdots + w_K=1.\)</span> We use conjugate priors <span class="math inline">\(\mu_k \sim \mathsf{Gauss}(0, 100)\)</span>, <span class="math inline">\(\tau_k \sim \mathsf{Gamma}(a, b)\)</span> for <span class="math inline">\(k=1, \ldots, K\)</span> and <span class="math inline">\(\boldsymbol{w} \sim \mathsf{Dirichlet}(\alpha)\)</span> for <span class="math inline">\(a, b, \alpha&gt;0\)</span> fixed hyperparameter values.</p>
 <p>To help with inference, we introduce auxiliary variables <span class="math inline">\(\boldsymbol{U}_1, \ldots, \boldsymbol{U}_n\)</span> where <span class="math inline">\(\boldsymbol{U}_i \sim \mathsf{multinom}(1, \boldsymbol{w})\)</span> that indicates which cluster component the model belongs to, and <span class="math inline">\(\omega_k = \Pr(U_{ik}=1).\)</span></p>
-<p>The parameters and latent variables for the posterior of interest are <span class="math inline">\(\boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{w}\)</span> and <span class="math inline">\(\mathbf{U}.\)</span> Consider a factorized decomposition in which each component is independent of the others, <span class="math inline">\(q_{\boldsymbol{w}}(\boldsymbol{w})q_{\boldsymbol{\mu}}(\boldsymbol{\mu})q_{\boldsymbol{\tau}}(\boldsymbol{\tau}) g(\boldsymbol{U}).\)</span></p>
+<p>The parameters and latent variables for the posterior of interest are <span class="math inline">\(\boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{w}\)</span> and <span class="math inline">\(\boldsymbol{U}.\)</span> Consider a factorized decomposition in which each component is independent of the others, <span class="math inline">\(q_{\boldsymbol{w}}(\boldsymbol{w})q_{\boldsymbol{\mu}}(\boldsymbol{\mu})q_{\boldsymbol{\tau}}(\boldsymbol{\tau}) g(\boldsymbol{U}).\)</span></p>
 <ol type="1">
 <li>Apply the coordinate ascent algorithm to obtain the distribution for the optimal components.</li>
 <li>Write down an expression for the ELBO.</li>
 <li>Run the algorithm for the <code>geyser</code> data from <code>MASS</code> <strong>R</strong> package for <span class="math inline">\(K=2\)</span> until convergence with <span class="math inline">\(\alpha=0.1, a=b=0.01.\)</span> Repeat multiple times with different initializations and save the ELBO for each run.</li>
 <li>Repeat these steps for <span class="math inline">\(K=2, \ldots, 6\)</span> and plot the ELBO as a function of <span class="math inline">\(K\)</span>. Comment on the optimal number of cluster components suggested by the approximation to the marginal likelihood.</li>
 </ol>
+<!--
+
+## Exercise 10.3 
+
+
+The [`rats` data](/files/data/rats.csv), extracted from Table 5 of @Tarone:1982, contains observations from 70 experiments on  animal carcinogenesis bioassay conducted with female F344 rats, recording the number of lung cancer tumors developed. Treating the observations as independent, write
+\begin{align*}
+y_i \mid \theta_i &\sim \mathsf{binom}(n_i, \theta_i), \quad i =1, \ldots, 70 \\
+\theta_i \mid \alpha, \beta & \sim \mathsf{beta}(\alpha, \beta)
+\end{align*}
+with an improper prior $p(\alpha, \beta) = (\alpha + \beta)^{-5/2}\mathrm{I}(\alpha>0, \beta>0).$
+
+Fit the model using variational inference
+
+1. Derive the optimal choice of distribution for $\theta_i$ and use coordinate ascent updates for these parameters
+2. Assume a full-rank Gaussian approximation for the pair $(\alpha, \beta)$ and run stochastic gradient descent using ADVI.
+3. Plot the ELBO and the posterior distribution; compare with the results of your Gibbs sampler from Assignement 2.
+ 
+-->
+
+
 </section>
-<section id="exercise-10.3" class="level2">
-<h2 class="anchored" data-anchor-id="exercise-10.3">Exercise 10.3</h2>
-<p>The <a href="../files/data/rats.csv"><code>rats</code> data</a>, extracted from Table 5 of <span class="citation" data-cites="Tarone:1982">Tarone (<a href="#ref-Tarone:1982" role="doc-biblioref">1982</a>)</span>, contains observations from 70 experiments on animal carcinogenesis bioassay conducted with female F344 rats, recording the number of lung cancer tumors developed. Treating the observations as independent, write <span class="math display">\[\begin{align*}
-y_i \mid \theta_i &amp;\sim \mathsf{binom}(n_i, \theta_i), \quad i =1, \ldots, 70 \\
-\theta_i \mid \alpha, \beta &amp; \sim \mathsf{beta}(\alpha, \beta)
-\end{align*}\]</span> with an improper prior <span class="math inline">\(p(\alpha, \beta) = (\alpha + \beta)^{-5/2}\mathrm{I}(\alpha&gt;0, \beta&gt;0).\)</span></p>
-<p>Fit the model using variational inference</p>
-<ol type="1">
-<li>Derive the optimal choice of distribution for <span class="math inline">\(\theta_i\)</span> and use coordinate ascent updates for these parameters</li>
-<li>Assume a full-rank Gaussian approximation for the pair <span class="math inline">\((\alpha, \beta)\)</span> and run stochastic gradient descent using ADVI.</li>
-<li>Plot the ELBO and the posterior distribution; compare with the results of your Gibbs sampler from Assignement 2.</li>
-</ol>
 
 
-
-</section>
-
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
-<div id="ref-Tarone:1982" class="csl-entry" role="listitem">
-Tarone, R. E. (1982). The use of historical control information in testing for a trend in proportions. <em>Biometrics</em>, <em>38</em>(1), 215–220. <a href="http://www.jstor.org/stable/2530304">http://www.jstor.org/stable/2530304</a>
-</div>
-</div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
 
 <ol>
 <li id="fn1"><p>Note that this is not a variational approximation!<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
