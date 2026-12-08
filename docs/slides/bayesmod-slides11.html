@@ -6,8 +6,8 @@
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.10.19">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.36">
 
   <meta name="author" content="Léo Belzile">
   <title>Bayesian modelling</title>
@@ -20,13 +20,10 @@
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -159,12 +156,12 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Léo Belzile
+Léo Belzile 
 </div>
 </div>
 </div>
 
-  <p class="date">Last compiled Tuesday Dec 1, 2026</p>
+  <p class="date">Last compiled Tuesday Dec 8, 2026</p>
 </section>
 <section id="variational-inference" class="slide level2">
 <h2>Variational inference</h2>
@@ -226,6 +223,7 @@ g(\boldsymbol{\theta}; \widehat{\boldsymbol{\psi}}) = \mathrm{argmin}_{\boldsymb
 </section>
 <section id="evidence-lower-bound" class="slide level2">
 <h2>Evidence lower bound</h2>
+<p>e</p>
 <p>Since <span class="math inline">\(p(\boldsymbol{y}, \boldsymbol{\theta}) = p(\boldsymbol{\theta} \mid \boldsymbol{y}) p(\boldsymbol{y})\)</span>, <span class="math display">\[\begin{align*}
 \mathsf{KL}\{g(\boldsymbol{\theta};\boldsymbol{\psi}) \parallel p(\boldsymbol{\theta} \mid \boldsymbol{y})\} &amp;= \log p(\boldsymbol{y})-\mathsf{ELBO}.
 \end{align*}\]</span> where the <strong>evidence lower bound</strong> (ELBO) <span class="math display">\[\begin{align*}
@@ -573,6 +571,12 @@ Figure&nbsp;4: ELBO (left) and marginal density approximation with true density 
 <p>where <span class="math inline">\(\nabla_{\boldsymbol{\theta}} \log p(\boldsymbol{y}, \boldsymbol{\theta})\)</span> is gradient of the joint log density with respect to <span class="math inline">\(\boldsymbol{\theta}.\)</span></p>
 </div>
 </section>
+<section id="steins-lemma" class="slide level2">
+<h2>Stein’s lemma</h2>
+<p>Consider <span class="math inline">\(h: \mathbb{R}^d \to \mathbb{R}\)</span> a differentiable function and integration with respect to <span class="math inline">\(\boldsymbol{X} \sim \mathsf{Gauss}_d(\boldsymbol{\mu}, \boldsymbol{\Sigma})\)</span> such that the gradient is absolutely integrable, <span class="math inline">\(\mathsf{E}_{\boldsymbol{X}}\{|\nabla_i h(\boldsymbol{X})|\} &lt; \infty\)</span> for <span class="math inline">\(i=1, \ldots, d.\)</span> Then <span class="citation" data-cites="Liu:1994">(<a href="#/references" role="doc-biblioref" onclick="">Liu, 1994</a>)</span>, <span class="math display">\[\begin{align*}
+\mathsf{E}_{\boldsymbol{X}}\left\{h(\boldsymbol{X})(\boldsymbol{X}-\boldsymbol{\mu})\right\} = \boldsymbol{\Sigma}\mathsf{E}_{\boldsymbol{X}}\left\{\nabla h(\boldsymbol{X})\right\}
+\end{align*}\]</span></p>
+</section>
 <section id="gradients-of-elbo-for-location-scale-families" class="slide level2">
 <h2>Gradients of ELBO for location-scale families</h2>
 <div style="font-size: 0.95em;">
@@ -688,6 +692,9 @@ Kucukelbir, A., Tran, D., Ranganath, R., Gelman, A., &amp; Blei, D. M. (2017). A
 </div>
 <div id="ref-LeFay.Chopin.Barthelme:2026" class="csl-entry" role="listitem">
 Le Fay, Y., Chopin, N., &amp; Barthelmé, S. (2026). Least squares variational inference. In <em>Proceedings of the 39th international conference on neural information processing systems</em>. Curran Associates Inc. <a href="https://doi.org/10.52202/085713-4838">https://doi.org/10.52202/085713-4838</a>
+</div>
+<div id="ref-Liu:1994" class="csl-entry" role="listitem">
+Liu, J. S. (1994). <span>S</span>iegel’s formula via <span>S</span>tein’s identities. <em>Statistics &amp; Probability Letters</em>, <em>21</em>(3), 247–251. <a href="https://doi.org/10.1016/0167-7152(94)90121-X">https://doi.org/10.1016/0167-7152(94)90121-X</a>
 </div>
 <div id="ref-Ormerod.Wand:2010" class="csl-entry" role="listitem">
 Ormerod, J. T., &amp; Wand, M. P. (2010). Explaining variational approximations. <em>The American Statistician</em>, <em>64</em>(2), 140–153. <a href="https://doi.org/10.1198/tast.2010.09058">https://doi.org/10.1198/tast.2010.09058</a>
@@ -896,7 +903,7 @@ Rezende, D., &amp; Mohamed, S. (2015). Variational inference with normalizing fl
         margin: 0.1,
 
         math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],
