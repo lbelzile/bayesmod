@@ -73,7 +73,8 @@ Step 1: the log posterior is proportional to
 
 \begin{align*}
 \log p(\boldsymbol{U}, \boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{\omega} \mid \boldsymbol{y}) & \propto \sum_{k=1}^K\frac{\sum_{i=1}^n U_{ik}\log(\tau_k)}{2} - \frac{ \sum_{k=1}^K\tau_k \sum_{i=1}^n U_{ik}(y_i-\mu_k)^2}{2}
-\\& -
+\\& + \sum_{k=1}^K\sum_{i=1}^n U_{ik}\log(\omega_k) + (a-1) \sum_{k=1}^K\log(\tau_k) - \sum_{k=1}^K b\tau_k
+\\& - \sum_{k=1}^K\frac{\mu_k^2}{2 \times 100}  + (\alpha-1)\sum_{k=1}^K\log(\omega_k).
 \end{align*}
 
 ```{r}

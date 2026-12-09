@@ -403,10 +403,10 @@ window.Quarto = {
 <section id="exercise-10.2" class="level2">
 <h2 class="anchored" data-anchor-id="exercise-10.2">Exercise 10.2</h2>
 <p>Consider a finite mixture model of <span class="math inline">\(K\)</span> univariate Gaussian <span class="math inline">\(\mathsf{Gauss}(\mu_k, \tau_k^{-1})\)</span> with <span class="math inline">\(K\)</span> fixed, whose density is <span class="math display">\[\begin{align*}
-\sum_{k=1}^{K} w_k \left(\frac{\tau_k}{2\pi}\right)^{1/2}\exp \left\{-\frac{\tau_k}{2}(y_i-\mu_k)^2\right\}
-\end{align*}\]</span> where <span class="math inline">\(\boldsymbol{w} \in \mathbb{S}_{K-1}\)</span> are positive weights that sum to one, meaning <span class="math inline">\(w_1 + \cdots + w_K=1.\)</span> We use conjugate priors <span class="math inline">\(\mu_k \sim \mathsf{Gauss}(0, 100)\)</span>, <span class="math inline">\(\tau_k \sim \mathsf{Gamma}(a, b)\)</span> for <span class="math inline">\(k=1, \ldots, K\)</span> and <span class="math inline">\(\boldsymbol{w} \sim \mathsf{Dirichlet}(\alpha)\)</span> for <span class="math inline">\(a, b, \alpha&gt;0\)</span> fixed hyperparameter values.</p>
-<p>To help with inference, we introduce auxiliary variables <span class="math inline">\(\boldsymbol{U}_1, \ldots, \boldsymbol{U}_n\)</span> where <span class="math inline">\(\boldsymbol{U}_i \sim \mathsf{multinom}(1, \boldsymbol{w})\)</span> that indicates which cluster component the model belongs to, and <span class="math inline">\(w_k = \Pr(U_{ik}=1).\)</span></p>
-<p>The parameters and latent variables for the posterior of interest are <span class="math inline">\(\boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{w}\)</span> and <span class="math inline">\(\boldsymbol{U}.\)</span> Consider a factorized decomposition in which each component is independent of the others, <span class="math inline">\(g_{\boldsymbol{w}}(\boldsymbol{w})g_{\boldsymbol{\mu}}(\boldsymbol{\mu})g_{\boldsymbol{\tau}}(\boldsymbol{\tau}) g_{\boldsymbol{U}}(\boldsymbol{u}).\)</span></p>
+\sum_{k=1}^{K} \omega_k \left(\frac{\tau_k}{2\pi}\right)^{1/2}\exp \left\{-\frac{\tau_k}{2}(y_i-\mu_k)^2\right\}
+\end{align*}\]</span> where <span class="math inline">\(\boldsymbol{\omega} \in \mathbb{S}_{K-1}\)</span> are positive weights that sum to one, meaning <span class="math inline">\(\omega_1 + \cdots + \omega_K=1.\)</span> We use conjugate priors <span class="math inline">\(\mu_k \sim \mathsf{Gauss}(0, 100)\)</span>, <span class="math inline">\(\tau_k \sim \mathsf{Gamma}(a, b)\)</span> for <span class="math inline">\(k=1, \ldots, K\)</span> and <span class="math inline">\(\boldsymbol{\omega} \sim \mathsf{Dirichlet}(\alpha)\)</span> for <span class="math inline">\(a, b, \alpha&gt;0\)</span> fixed hyperparameter values.</p>
+<p>To help with inference, we introduce auxiliary variables <span class="math inline">\(\boldsymbol{U}_1, \ldots, \boldsymbol{U}_n\)</span> where <span class="math inline">\(\boldsymbol{U}_i \sim \mathsf{multinom}(1, \boldsymbol{\omega})\)</span> that indicates which cluster component the model belongs to, and <span class="math inline">\(\omega_k = \Pr(U_{ik}=1).\)</span></p>
+<p>The parameters and latent variables for the posterior of interest are <span class="math inline">\(\boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{\omega}\)</span> and <span class="math inline">\(\boldsymbol{U}.\)</span> Consider a factorized decomposition in which each component is independent of the others, <span class="math inline">\(g_{\boldsymbol{\omega}}(\boldsymbol{\omega})g_{\boldsymbol{\mu}}(\boldsymbol{\mu})g_{\boldsymbol{\tau}}(\boldsymbol{\tau}) g_{\boldsymbol{U}}(\boldsymbol{u}).\)</span></p>
 <ol type="1">
 <li>Apply the coordinate ascent algorithm to obtain the distribution for the optimal components.</li>
 <li>Write down an expression for the ELBO.</li>
@@ -414,7 +414,28 @@ window.Quarto = {
 <li>Repeat these steps for <span class="math inline">\(K=2, \ldots, 6\)</span> and plot the ELBO as a function of <span class="math inline">\(K\)</span>. Comment on the optimal number of cluster components suggested by the approximation to the marginal likelihood.</li>
 </ol>
 <div class="proof solution">
-<p><span class="proof-title"><em>Solution</em>. </span></p>
+<p><span class="proof-title"><em>Solution</em>. </span>There are three main steps for CAVI:</p>
+<ol type="1">
+<li>write the augmented data unnormalized log posterior</li>
+<li>derive the conditional distributions of each parameter vector <span class="math inline">\(\boldsymbol{\theta}_i  \mid \boldsymbol{\theta}_{-i}, \boldsymbol{y}\)</span> following the proposed factorization of the approximation <span class="math inline">\(g\)</span></li>
+<li>identify all of the terms of the conditional log distribution that depend on <span class="math inline">\(\boldsymbol{\theta}_{-i}\)</span> and replace them by their expectations.</li>
+<li>identify for conditionally conjugate models the distributions with <span class="math inline">\(\boldsymbol{\theta}_{-i}\)</span> and replace them by their expectations.</li>
+<li>derive an expression for the ELBO</li>
+<li>write a set of moment updates</li>
+</ol>
+<p>The augmented data log likelihood is composed of the data <span class="math inline">\(Y_i\)</span> and the corresponding multinomial vector with one trial <span class="math inline">\(\boldsymbol{U}_i=(U_{i1}, \ldots, U_{iK})^\top\)</span> where <span class="math inline">\(U_{ik} \in \{0,1\}\)</span> and <span class="math inline">\(\sum_{k=1}^K U_{ik}=1.\)</span> Given knowledge of the cluster identity, the likelihood is now a two-level hierarchy <span class="math display">\[\begin{align*}
+Y_i \mid U_{ij}=1, \mu_j, \tau_j &amp;\sim \mathsf{Gauss}(\mu_j, \tau^{-1}_j)\\
+\boldsymbol{U}_i \mid \boldsymbol{\omega} &amp; \sim \mathsf{multinom}(1, \boldsymbol{\omega})\\
+\end{align*}\]</span></p>
+<p>Let <span class="math inline">\(\boldsymbol{U} = (\boldsymbol{U}_1^\top, \ldots, \boldsymbol{U}_n^\top)^\top\)</span>, <span class="math inline">\(\boldsymbol{\mu} =(\mu_1, \ldots, \mu_K)^\top\)</span>, <span class="math inline">\(\boldsymbol{\tau}=(\tau_1, \ldots, \tau_K)^\top\)</span> and <span class="math inline">\(\boldsymbol{\omega}=(\omega_1, \ldots, \omega_K)^\top\)</span> be the vectors of parameters. We consider a factorization of the form <span class="math display">\[\begin{align*}
+p_{\boldsymbol{\mu}}(\boldsymbol{\mu})p_{\boldsymbol{\tau}}(\boldsymbol{\tau})p_{\boldsymbol{U}}(\boldsymbol{U})p_{\boldsymbol{\omega}}(\boldsymbol{\omega}).
+\end{align*}\]</span></p>
+<p>Step 1: the log posterior is proportional to</p>
+<p><span class="math display">\[\begin{align*}
+\log p(\boldsymbol{U}, \boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{\omega} \mid \boldsymbol{y}) &amp; \propto \sum_{k=1}^K\frac{\sum_{i=1}^n U_{ik}\log(\tau_k)}{2} - \frac{ \sum_{k=1}^K\tau_k \sum_{i=1}^n U_{ik}(y_i-\mu_k)^2}{2}
+\\&amp; + \sum_{k=1}^K\sum_{i=1}^n U_{ik}\log(\omega_k) + (a-1) \sum_{k=1}^K\log(\tau_k) - \sum_{k=1}^K b\tau_k
+\\&amp; - \sum_{k=1}^K\frac{\mu_k^2}{2 \times 100}  + (\alpha-1)\sum_{k=1}^K\log(\omega_k).
+\end{align*}\]</span></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="do">#############################################################</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="do">## CAVI algorithm for K-components Gaussian mixture models</span></span>
