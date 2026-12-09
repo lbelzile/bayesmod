@@ -30,14 +30,14 @@ Equating these to zero yields $\mathsf{E}_p(\boldsymbol{\theta}) = \boldsymbol{\
 
 Consider a finite mixture model of $K$ univariate Gaussian $\mathsf{Gauss}(\mu_k, \tau_k^{-1})$ with $K$ fixed, whose density is
 \begin{align*}
-\sum_{k=1}^{K} w_k \left(\frac{\tau_k}{2\pi}\right)^{1/2}\exp \left\{-\frac{\tau_k}{2}(y_i-\mu_k)^2\right\}
+\sum_{k=1}^{K} \omega_k \left(\frac{\tau_k}{2\pi}\right)^{1/2}\exp \left\{-\frac{\tau_k}{2}(y_i-\mu_k)^2\right\}
 \end{align*}
-where $\boldsymbol{w} \in \mathbb{S}_{K-1}$ are positive weights that sum to one, meaning $w_1 + \cdots + w_K=1.$ We use conjugate priors 
-$\mu_k \sim \mathsf{Gauss}(0, 100)$, $\tau_k \sim \mathsf{Gamma}(a, b)$ for $k=1, \ldots, K$ and $\boldsymbol{w} \sim \mathsf{Dirichlet}(\alpha)$ for $a, b, \alpha>0$ fixed hyperparameter values.
+where $\boldsymbol{\omega} \in \mathbb{S}_{K-1}$ are positive weights that sum to one, meaning $\omega_1 + \cdots + \omega_K=1.$ We use conjugate priors 
+$\mu_k \sim \mathsf{Gauss}(0, 100)$, $\tau_k \sim \mathsf{Gamma}(a, b)$ for $k=1, \ldots, K$ and $\boldsymbol{\omega} \sim \mathsf{Dirichlet}(\alpha)$ for $a, b, \alpha>0$ fixed hyperparameter values.
 
-To help with inference, we introduce auxiliary variables $\boldsymbol{U}_1, \ldots, \boldsymbol{U}_n$ where $\boldsymbol{U}_i \sim \mathsf{multinom}(1, \boldsymbol{w})$ that indicates which cluster component the model belongs to, and $w_k = \Pr(U_{ik}=1).$
+To help with inference, we introduce auxiliary variables $\boldsymbol{U}_1, \ldots, \boldsymbol{U}_n$ where $\boldsymbol{U}_i \sim \mathsf{multinom}(1, \boldsymbol{\omega})$ that indicates which cluster component the model belongs to, and $\omega_k = \Pr(U_{ik}=1).$
 
-The parameters and latent variables for the posterior of interest are $\boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{w}$ and $\boldsymbol{U}.$ Consider a factorized decomposition in which each component is independent of the others, $g_{\boldsymbol{w}}(\boldsymbol{w})g_{\boldsymbol{\mu}}(\boldsymbol{\mu})g_{\boldsymbol{\tau}}(\boldsymbol{\tau}) g_{\boldsymbol{U}}(\boldsymbol{u}).$
+The parameters and latent variables for the posterior of interest are $\boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{\omega}$ and $\boldsymbol{U}.$ Consider a factorized decomposition in which each component is independent of the others, $g_{\boldsymbol{\omega}}(\boldsymbol{\omega})g_{\boldsymbol{\mu}}(\boldsymbol{\mu})g_{\boldsymbol{\tau}}(\boldsymbol{\tau}) g_{\boldsymbol{U}}(\boldsymbol{u}).$
 
 1. Apply the coordinate ascent algorithm to obtain the distribution for the optimal components.
 2. Write down an expression for the ELBO.
@@ -46,6 +46,35 @@ The parameters and latent variables for the posterior of interest are $\boldsymb
 
 
 :::{.solution}
+
+There are three main steps for CAVI:
+
+1. write the augmented data unnormalized log posterior
+2. derive the conditional distributions of each parameter vector $\boldsymbol{\theta}_i  \mid \boldsymbol{\theta}_{-i}, \boldsymbol{y}$ following the proposed factorization of the approximation $g$
+3. identify all of the terms of the conditional log distribution that depend on $\boldsymbol{\theta}_{-i}$ and replace them by their expectations.
+4. identify for conditionally conjugate models the distributions with $\boldsymbol{\theta}_{-i}$ and replace them by their expectations.
+5. derive an expression for the ELBO
+6. write a set of moment updates
+
+
+The augmented data log likelihood is composed of the data $Y_i$ and the corresponding multinomial vector with one trial $\boldsymbol{U}_i=(U_{i1}, \ldots, U_{iK})^\top$ where $U_{ik} \in \{0,1\}$ and $\sum_{k=1}^K U_{ik}=1.$ Given knowledge of the cluster identity, the likelihood is now a two-level hierarchy
+\begin{align*}
+Y_i \mid U_{ij}=1, \mu_j, \tau_j &\sim \mathsf{Gauss}(\mu_j, \tau^{-1}_j)\\
+\boldsymbol{U}_i \mid \boldsymbol{\omega} & \sim \mathsf{multinom}(1, \boldsymbol{\omega})\\
+\end{align*}
+
+Let $\boldsymbol{U} = (\boldsymbol{U}_1^\top, \ldots, \boldsymbol{U}_n^\top)^\top$, $\boldsymbol{\mu} =(\mu_1, \ldots, \mu_K)^\top$, $\boldsymbol{\tau}=(\tau_1, \ldots, \tau_K)^\top$ and $\boldsymbol{\omega}=(\omega_1, \ldots, \omega_K)^\top$ be the vectors of parameters. We consider a factorization of the form 
+\begin{align*}
+p_{\boldsymbol{\mu}}(\boldsymbol{\mu})p_{\boldsymbol{\tau}}(\boldsymbol{\tau})p_{\boldsymbol{U}}(\boldsymbol{U})p_{\boldsymbol{\omega}}(\boldsymbol{\omega}).
+\end{align*}
+
+Step 1: the log posterior is proportional to 
+
+
+\begin{align*}
+\log p(\boldsymbol{U}, \boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{\omega} \mid \boldsymbol{y}) & \propto \sum_{k=1}^K\frac{\sum_{i=1}^n U_{ik}\log(\tau_k)}{2} - \frac{ \sum_{k=1}^K\tau_k \sum_{i=1}^n U_{ik}(y_i-\mu_k)^2}{2}
+\\& -
+\end{align*}
 
 ```{r}
 #| eval: true
