@@ -28,7 +28,7 @@ Equating these to zero yields $\mathsf{E}_p(\boldsymbol{\theta}) = \boldsymbol{\
       
 ## Exercise 10.2
 
-Consider a finite mixture model of $K$ univariate Gaussian $\mathsf{Gauss}(\mu_k, \tau_k^{-1})$ with $K$ fixed, whose density is
+Consider a finite mixture model of $K$ univariate $\mathsf{Gauss}(\mu_k, \tau_k^{-1})$ distributions with the number of clusters $K$ fixed, and whose density is
 \begin{align*}
 \sum_{k=1}^{K} \omega_k \left(\frac{\tau_k}{2\pi}\right)^{1/2}\exp \left\{-\frac{\tau_k}{2}(y_i-\mu_k)^2\right\}
 \end{align*}
@@ -52,12 +52,10 @@ To derive the CAVI algorithm, write:
 1. write the augmented data unnormalized log posterior
 2. derive the conditional distributions of each parameter vector $\boldsymbol{\theta}_i  \mid \boldsymbol{\theta}_{-i}, \boldsymbol{y}$ following the proposed factorization of the approximation $g$
 3. identify all of the terms of the conditional log distribution that depend on $\boldsymbol{\theta}_{-i}$ and replace them by their expectations.
-4. identify for conditionally conjugate models the distributions with $\boldsymbol{\theta}_{-i}$ and replace them by their expectations.
-5. derive an expression for the ELBO
-6. write a set of moment updates
+4. derive an expression for the ELBO
+5. write a set of moment updates
 
-
-The augmented data log likelihood is composed of the data $Y_i$ and the corresponding multinomial vector with one trial $\boldsymbol{U}_i=(U_{i1}, \ldots, U_{iK})^\top$ where $U_{ik} \in \{0,1\}$ and $\sum_{k=1}^K U_{ik}=1.$ Given knowledge of the cluster identity, the likelihood is now a two-level hierarchy
+Step 1: The augmented data log likelihood is composed of the data $Y_i$ and the corresponding multinomial vector with one trial $\boldsymbol{U}_i=(U_{i1}, \ldots, U_{iK})^\top$ where $U_{ik} \in \{0,1\}$ and $\sum_{k=1}^K U_{ik}=1.$ Given knowledge of the cluster identity, the likelihood is now a two-level hierarchy
 \begin{align*}
 Y_i \mid U_{ij}=1, \mu_j, \tau_j &\sim \mathsf{Gauss}(\mu_j, \tau^{-1}_j)\\
 \boldsymbol{U}_i \mid \boldsymbol{\omega} & \sim \mathsf{multinom}(1, \boldsymbol{\omega})\\
@@ -67,28 +65,26 @@ Let $\boldsymbol{U} = (\boldsymbol{U}_1^\top, \ldots, \boldsymbol{U}_n^\top)^\to
 \begin{align*}
 p_{\boldsymbol{\mu}}(\boldsymbol{\mu})p_{\boldsymbol{\tau}}(\boldsymbol{\tau})p_{\boldsymbol{U}}(\boldsymbol{U})p_{\boldsymbol{\omega}}(\boldsymbol{\omega}).
 \end{align*}
-
-Step 1: the log posterior is proportional to 
-
-
+The log posterior is proportional to 
 \begin{align*}
 \log p(\boldsymbol{U}, \boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{\omega} \mid \boldsymbol{y}) & \propto \sum_{k=1}^K\frac{\sum_{i=1}^n U_{ik}\log(\tau_k)}{2} - \frac{ \sum_{k=1}^K\tau_k \sum_{i=1}^n U_{ik}(y_i-\mu_k)^2}{2}
 \\& + \sum_{k=1}^K\sum_{i=1}^n U_{ik}\log(\omega_k) + (a-1) \sum_{k=1}^K\log(\tau_k) - \sum_{k=1}^K b\tau_k
 \\& - \sum_{k=1}^K\frac{\mu_k^2}{2 \times 100}  + (\alpha-1)\sum_{k=1}^K\log(\omega_k).
 \end{align*}
 
+Step 2: we next derive the conditional distributions using the decomposition provided:
+
+Write $n_k=\sum_{i=1}^n U_{ik}$ for the number of observations in each cluster. 
 We next consider derivation of the conditional (up to proportionality) for each of the factorization of the parameter vector in the model; note that all priors are conditionally conjugate. 
 Consider the mean parameters first: expanding the square, we find that the posterior for $\boldsymbol{\mu}$ factorizes into a product of the $K$ mean terms, with
 \begin{align*}
-\log p( \boldsymbol{\mu} \mid \boldsymbol{U}, \boldsymbol{\tau},  \boldsymbol{y}) & = \sum_{k=1}^K \log p( \mu_k \mid \boldsymbol{U}, \tau_k, \boldsymbol{y}) \\& \propto - \sum_{k=1}^K \frac{\left(\sum_{i=1}^n U_{ik}\tau_k + 0.01\right)\mu_k^2 -2 \sum_{i=1}^n U_{ik}\tau_k y_i\mu_k}{2}
+\log p( \boldsymbol{\mu} \mid \boldsymbol{U}, \boldsymbol{\tau},  \boldsymbol{y}) & = \sum_{k=1}^K \log p( \mu_k \mid \boldsymbol{U}, \tau_k, \boldsymbol{y}) \\& \propto - \sum_{k=1}^K \frac{\left(n_k\tau_k + 0.01\right)\mu_k^2 -2 \tau_k\sum_{i=1}^n U_{ik} y_i\mu_k}{2}
 \end{align*}
 and $\mu_k \mid \text{rest} \sim \mathsf{Gauss}(m_k, Q_k^{-1})$ for $k=1, \ldots, K$, where the precision and the mean are, respectively,
 \begin{align*}
-Q_k &= \left(\tau_k\sum_{i=1}^n U_{ik} + 0.01\right)\\
-m_k & = \frac{\tau_k\sum_{i=1}^n U_{ik} y_i}{Q_k}
+Q_k &= \left(\tau_k n_k + 0.01\right)\\
+m_k & = \frac{\tau_k\sum_{i=1}^n U_{ik} y_i}{Q_k}.
 \end{align*}
-and the log-posterior terms will depend on $t_k = \mathsf{E}(\tau_k)$ and $w_{ik} = \mathsf{E}(U_{ik})$ (both are linear terms in the log posterior).
-
 We proceed likewise for the marginal precision parameters, and find
 \begin{align*}
 \log p( \boldsymbol{\tau} \mid \boldsymbol{U}, \boldsymbol{\mu},  \boldsymbol{y}) & = \sum_{k=1}^K \log p( \tau_k \mid \boldsymbol{U}, \mu_k, \boldsymbol{y}) 
@@ -96,18 +92,55 @@ We proceed likewise for the marginal precision parameters, and find
 \end{align*}
 which is a product of $\mathsf{gamma}(a_k, b_k)$ with
 \begin{align*}
-a_k & = (a-1) + 0.5\sum_{i=1}^n U_{ik}\\
+a_k & = (a-1) + 0.5n_k\\
 b_k & = \sum_{i=1}^n 0.5U_{ik}(y_i^2 - 2 \mu_k y_i +\mu_k^2) + b
 \end{align*}
 
-For the CAVI update, since we average over all parameters, the optimal decomposition will depend on $w_{ik}$, $m_k$ but also $\mathsf{E}(\mu_k^2) = m_k^2 + Q_k^{-1}$ since by definition $\mathsf{Va}(X) = \mathsf{E}(X^2) - \{\mathsf{E}(X)\}^2.$
-
-Looking at the Markov blanket in the directed acyclic graph, we see that $\boldsymbol{\omega}$ only depends on the binary indicators
+Looking at the Markov blanket in the directed acyclic graph, we see that $\boldsymbol{\omega}$ only depends on the binary indicators $\boldsymbol{U}$:
 \begin{align*}
 \log p(\boldsymbol{\omega} \mid \boldsymbol{U}) & \propto 
-\\&  \sum_{k=1}^K \log(\omega_k) \left\{(\alpha-1) + \sum_{i=1}^n U_{ik}\right\}.
+ \sum_{k=1}^K \log(\omega_k) (\alpha + n_k-1).
 \end{align*}
-so the probabilities are Dirichlet, since the Dirichlet prior is conjugate to the multinomial.
+so the probabilities are $\mathsf{Dirichlet}(\boldsymbol{p})$ where $p_k=\alpha + \sum_{i=1}^n U_{ik},$ since the Dirichlet prior is conjugate to the multinomial.
+
+Finally, the binary indicators must be multinomial conditional on the rest
+\begin{align*}
+\log p(U_{ik} \mid \boldsymbol{\mu}, \boldsymbol{\tau}, \boldsymbol{\omega}, \boldsymbol{y}) & \propto 
+U_{ik} \left\{\frac{\log(\tau_k)}{2} - \frac{\tau_k (y_i-\mu_k)^2}{2}
++ \log(\omega_k)\right\}.
+\end{align*}
+so $\boldsymbol{U}_i \sim \mathsf{multinom}(1, \boldsymbol{w}_i)$, where $\boldsymbol{w}_i = (w_{i1}, \ldots, w_{iK})$ with probabilities
+\begin{align*}
+w_{ik} = \frac{\tau_k^{1/2}\omega_k\exp\left\{-0.5\tau_k (y_i-\mu_k)^2\right\}}{\sum_{j=1}^K \tau_j^{1/2}\omega_j\exp\left\{-0.5\tau_j (y_i-\mu_j)^2\right\}}, \qquad k =1, \ldots, K.
+\end{align*}
+
+
+Step 3: For the CAVI update, since we average over all parameters, the optimal decomposition will depend, for $i=1, \ldots, n$ and $k=1, \ldots, K$, on
+
+- $\mathsf{E}(\mu_k)=m_k$
+- $\mathsf{E}(\mu_k^2)=m_k^2 + Q_k^{-1},$ since by definition $\mathsf{Va}(X) = \mathsf{E}(X^2) - \{\mathsf{E}(X)\}^2.$
+- $\mathsf{E}(U_{ik})=w_{ik}$
+- $\mathsf{E}(\tau_k)=a_k/b_k$,
+- $\mathsf{E}\{\log(\tau_k)\} = \psi(a_k) - \log(b_k)$,
+- $\mathsf{E}\{\log(\omega_k)\}= r_k=\psi(\alpha + n_k) - \psi(K\alpha + n)$, 
+
+where $\psi(\cdot)$ is the [digamma function](https://en.wikipedia.org/wiki/Digamma_function). We can further write
+\begin{align*}
+\mathsf{E}\{(y_i \pm m_k-\mu_k)^2\}&= (y_i-m_k)^2 + \mathsf{E}\{(m_k-\mu_k)^2\} - 2(y_i-m_k) \mathsf{E}(\mu_k -m_k) \\&= (y_i-m_k)^2 + Q_k^{-1}
+\end{align*}
+
+Step 4: we need to derive the ELBO. The latter is
+\begin{align*}
+\mathsf{ELBO}(g) = \mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} - \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\}.
+\end{align*}
+and this time, we must keep track of the normalizing constants!
+
+\begin{align*}
+\mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} & = \frac{n}{2}\log(2\pi) + \frac{1}{2}\sum_{i=1}^n \sum_{k=1}^K w_{ik}\left\{\psi(a_k) - \log(b_k) -  a_k/b_k  (y_i-m_k)^2 + Q_k^{-1}\right\}
+\\& + \log \Gamma(r_1 + \cdots + r_K) -\sum_{k=1}^K \log \Gamma(r_K)  \\&\quad + \sum_{k=1}^K\sum_{i=1}^n w_{ik}\left\{\psi(r_k) - \psi(r_1 + \cdots + r_K)\right\} \\&+ b\log(a) - \log \Gamma(a) +  (a-1) \sum_{k=1}^K\{\psi(a_k) - \log(b_k)\} - \sum_{k=1}^K b a_k/b_k
+\\& -\frac{K}{2}\log(200\pi) - \sum_{k=1}^K\frac{m_k^2 + Q_k^{-1}}{200}  \\&+ \log \Gamma(K\alpha) -K\log \Gamma(\alpha) + (\alpha-1)\sum_{k=1}^K r_k
+\end{align*}
+
 
 ```{r}
 #| eval: true
