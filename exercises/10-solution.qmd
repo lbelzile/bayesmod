@@ -47,7 +47,7 @@ The parameters and latent variables for the posterior of interest are $\boldsymb
 
 :::{.solution}
 
-There are three main steps for CAVI:
+To derive the CAVI algorithm, write:
 
 1. write the augmented data unnormalized log posterior
 2. derive the conditional distributions of each parameter vector $\boldsymbol{\theta}_i  \mid \boldsymbol{\theta}_{-i}, \boldsymbol{y}$ following the proposed factorization of the approximation $g$
@@ -76,6 +76,38 @@ Step 1: the log posterior is proportional to
 \\& + \sum_{k=1}^K\sum_{i=1}^n U_{ik}\log(\omega_k) + (a-1) \sum_{k=1}^K\log(\tau_k) - \sum_{k=1}^K b\tau_k
 \\& - \sum_{k=1}^K\frac{\mu_k^2}{2 \times 100}  + (\alpha-1)\sum_{k=1}^K\log(\omega_k).
 \end{align*}
+
+We next consider derivation of the conditional (up to proportionality) for each of the factorization of the parameter vector in the model; note that all priors are conditionally conjugate. 
+Consider the mean parameters first: expanding the square, we find that the posterior for $\boldsymbol{\mu}$ factorizes into a product of the $K$ mean terms, with
+\begin{align*}
+\log p( \boldsymbol{\mu} \mid \boldsymbol{U}, \boldsymbol{\tau},  \boldsymbol{y}) & = \sum_{k=1}^K \log p( \mu_k \mid \boldsymbol{U}, \tau_k, \boldsymbol{y}) \\& \propto - \sum_{k=1}^K \frac{\left(\sum_{i=1}^n U_{ik}\tau_k + 0.01\right)\mu_k^2 -2 \sum_{i=1}^n U_{ik}\tau_k y_i\mu_k}{2}
+\end{align*}
+and $\mu_k \mid \text{rest} \sim \mathsf{Gauss}(m_k, Q_k^{-1})$ for $k=1, \ldots, K$, where the precision and the mean are, respectively,
+\begin{align*}
+Q_k &= \left(\tau_k\sum_{i=1}^n U_{ik} + 0.01\right)\\
+m_k & = \frac{\tau_k\sum_{i=1}^n U_{ik} y_i}{Q_k}
+\end{align*}
+and the log-posterior terms will depend on $t_k = \mathsf{E}(\tau_k)$ and $w_{ik} = \mathsf{E}(U_{ik})$ (both are linear terms in the log posterior).
+
+We proceed likewise for the marginal precision parameters, and find
+\begin{align*}
+\log p( \boldsymbol{\tau} \mid \boldsymbol{U}, \boldsymbol{\mu},  \boldsymbol{y}) & = \sum_{k=1}^K \log p( \tau_k \mid \boldsymbol{U}, \mu_k, \boldsymbol{y}) 
+\\&\propto \sum_{k=1}^K\log(\tau_k) \left\{(a-1) + 0.5\sum_{i=1}^n U_{ik}\right\}- \sum_{k=1}^K \tau_k \left\{\sum_{i=1}^n 0.5U_{ik}(y_i-\mu_k)^2 + b\right\}.
+\end{align*}
+which is a product of $\mathsf{gamma}(a_k, b_k)$ with
+\begin{align*}
+a_k & = (a-1) + 0.5\sum_{i=1}^n U_{ik}\\
+b_k & = \sum_{i=1}^n 0.5U_{ik}(y_i^2 - 2 \mu_k y_i +\mu_k^2) + b
+\end{align*}
+
+For the CAVI update, since we average over all parameters, the optimal decomposition will depend on $w_{ik}$, $m_k$ but also $\mathsf{E}(\mu_k^2) = m_k^2 + Q_k^{-1}$ since by definition $\mathsf{Va}(X) = \mathsf{E}(X^2) - \{\mathsf{E}(X)\}^2.$
+
+Looking at the Markov blanket in the directed acyclic graph, we see that $\boldsymbol{\omega}$ only depends on the binary indicators
+\begin{align*}
+\log p(\boldsymbol{\omega} \mid \boldsymbol{U}) & \propto 
+\\&  \sum_{k=1}^K \log(\omega_k) \left\{(\alpha-1) + \sum_{i=1}^n U_{ik}\right\}.
+\end{align*}
+so the probabilities are Dirichlet, since the Dirichlet prior is conjugate to the multinomial.
 
 ```{r}
 #| eval: true

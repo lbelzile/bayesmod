@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.9.36">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,13 +12,10 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -76,10 +73,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5c1318cf63eba56dbef7ba16bc7d56f5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a06763021a52c43c40a351ac8b799b8f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f85ba92f94e3b63026c259a480ab99bc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-2cb17c8bb9a51688442ec2991039dc21.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/quarto-contrib/fontawesome6-0.1.0/all.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/fontawesome6-0.1.0/latex-fontsize.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -111,7 +108,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -414,7 +411,7 @@ window.Quarto = {
 <li>Repeat these steps for <span class="math inline">\(K=2, \ldots, 6\)</span> and plot the ELBO as a function of <span class="math inline">\(K\)</span>. Comment on the optimal number of cluster components suggested by the approximation to the marginal likelihood.</li>
 </ol>
 <div class="proof solution">
-<p><span class="proof-title"><em>Solution</em>. </span>There are three main steps for CAVI:</p>
+<p><span class="proof-title"><em>Solution</em>. </span>To derive the CAVI algorithm, write:</p>
 <ol type="1">
 <li>write the augmented data unnormalized log posterior</li>
 <li>derive the conditional distributions of each parameter vector <span class="math inline">\(\boldsymbol{\theta}_i  \mid \boldsymbol{\theta}_{-i}, \boldsymbol{y}\)</span> following the proposed factorization of the approximation <span class="math inline">\(g\)</span></li>
@@ -436,6 +433,20 @@ p_{\boldsymbol{\mu}}(\boldsymbol{\mu})p_{\boldsymbol{\tau}}(\boldsymbol{\tau})p_
 \\&amp; + \sum_{k=1}^K\sum_{i=1}^n U_{ik}\log(\omega_k) + (a-1) \sum_{k=1}^K\log(\tau_k) - \sum_{k=1}^K b\tau_k
 \\&amp; - \sum_{k=1}^K\frac{\mu_k^2}{2 \times 100}  + (\alpha-1)\sum_{k=1}^K\log(\omega_k).
 \end{align*}\]</span></p>
+<p>We next consider derivation of the conditional (up to proportionality) for each of the factorization of the parameter vector in the model; note that all priors are conditionally conjugate. Consider the mean parameters first: expanding the square, we find that the posterior for <span class="math inline">\(\boldsymbol{\mu}\)</span> factorizes into a product of the <span class="math inline">\(K\)</span> mean terms, with <span class="math display">\[\begin{align*}
+\log p( \boldsymbol{\mu} \mid \boldsymbol{U}, \boldsymbol{\tau},  \boldsymbol{y}) &amp; = \sum_{k=1}^K \log p( \mu_k \mid \boldsymbol{U}, \tau_k, \boldsymbol{y}) \\&amp; \propto - \sum_{k=1}^K \frac{\left(\sum_{i=1}^n U_{ik}\tau_k + 0.01\right)\mu_k^2 -2 \sum_{i=1}^n U_{ik}\tau_k y_i\mu_k}{2}
+\end{align*}\]</span> and <span class="math inline">\(\mu_k \mid \text{rest} \sim \mathsf{Gauss}(m_k, Q_k^{-1})\)</span> for <span class="math inline">\(k=1, \ldots, K\)</span>, where the precision and the mean are, respectively, <span class="math display">\[\begin{align*}
+Q_k &amp;= \left(\tau_k\sum_{i=1}^n U_{ik} + 0.01\right)\\
+m_k &amp; = \frac{\tau_k\sum_{i=1}^n U_{ik} y_i}{Q_k}
+\end{align*}\]</span> and the log-posterior terms will depend on <span class="math inline">\(t_k = \mathsf{E}(\tau_k)\)</span> and <span class="math inline">\(w_{ik} = \mathsf{E}(U_{ik})\)</span> (both are linear terms in the log posterior).</p>
+<p>We proceed likewise for the marginal precision parameters, and find <span class="math display">\[\begin{align*}
+\log p( \boldsymbol{\tau} \mid \boldsymbol{U}, \boldsymbol{\mu},  \boldsymbol{y}) &amp; = \sum_{k=1}^K \log p( \tau_k \mid \boldsymbol{U}, \mu_k, \boldsymbol{y})
+\\&amp;\propto \sum_{k=1}^K\log(\tau_k) \left\{(a-1) + 0.5\sum_{i=1}^n U_{ik}\right\}- \sum_{k=1}^K \tau_k \left\{\sum_{i=1}^n 0.5U_{ik}(y_i-\mu_k)^2 + b\right\}.
+\end{align*}\]</span> which is a product of <span class="math inline">\(\mathsf{gamma}(a_k, b_k)\)</span> with <span class="math display">\[\begin{align*}
+a_k &amp; = (a-1) + 0.5\sum_{i=1}^n U_{ik}\\
+b_k &amp; = \sum_{i=1}^n 0.5U_{ik}(y_i^2 - 2 \mu_k y_i +\mu_k^2) + b
+\end{align*}\]</span></p>
+<p>For the CAVI update, since we average over all parameters, the optimal decomposition will depend on <span class="math inline">\(w_{ik}\)</span>, <span class="math inline">\(m_k\)</span> but also <span class="math inline">\(\mathsf{E}(\mu_k^2) = m_k^2 + Q_k^{-1}\)</span> since by definition <span class="math inline">\(\mathsf{Va}(X) = \mathsf{E}(X^2) - \{\mathsf{E}(X)\}^2.\)</span></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="do">#############################################################</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="do">## CAVI algorithm for K-components Gaussian mixture models</span></span>
