@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.9.36">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,13 +12,10 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -76,10 +73,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5c1318cf63eba56dbef7ba16bc7d56f5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a06763021a52c43c40a351ac8b799b8f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f85ba92f94e3b63026c259a480ab99bc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-2cb17c8bb9a51688442ec2991039dc21.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/quarto-contrib/fontawesome6-0.1.0/all.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/fontawesome6-0.1.0/latex-fontsize.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -111,7 +108,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -473,9 +470,17 @@ w_{ik} = \frac{\tau_k^{1/2}\omega_k\exp\left\{-0.5\tau_k (y_i-\mu_k)^2\right\}}{
 \mathsf{ELBO}(g) = \mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} - \mathsf{E}_{g}\{\log g(\boldsymbol{\theta})\}.
 \end{align*}\]</span> and this time, we must keep track of the normalizing constants!</p>
 <p><span class="math display">\[\begin{align*}
-\mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} &amp; = \frac{n}{2}\log(2\pi) + 0.5\sum_{i=1}^n \sum_{k=1}^K w_{ik}\left\{\psi(a_k) - \log(b_k) -  a_k/b_k  (y_i-m_k)^2 + Q_k^{-1}\right\}
-\\&amp; + \log \Gamma(r_1 + \cdots + r_K) -\sum_{k=1}^K \log \Gamma(r_K)  \\&amp;\quad + \sum_{k=1}^K\sum_{i=1}^n w_{ik}\left\{\psi(r_k) - \psi(r_1 + \cdots + r_K)\right\} \\&amp;+ b\log(a) - \log \Gamma(a) +  (a-1) \sum_{k=1}^K\{\psi(a_k) - \log(b_k)\} - \sum_{k=1}^K b a_k/b_k
-\\&amp; -\frac{K}{2}\log(200\pi) - \sum_{k=1}^K\frac{m_k^2 + Q_k^{-1}}{200}  \\&amp;+ \log \Gamma(K\alpha) -K\log \Gamma(\alpha) + (\alpha-1)\sum_{k=1}^K r_k
+\mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} &amp; = -\frac{n}{2}\log(2\pi) + \frac{1}{2}\sum_{i=1}^n \sum_{k=1}^K w_{ik}\left[\psi(a_k) - \log(b_k) -  \frac{a_k}{b_k} \left\{ (y_i-m_k)^2 + Q_k^{-1}\right\}\right]
+\\&amp;\quad + \sum_{k=1}^K\sum_{i=1}^n w_{ik}r_k \\&amp;+ b\log(a) - \log \Gamma(a) +  (a-1) \sum_{k=1}^K\{\psi(a_k) - \log(b_k)\} - b\sum_{k=1}^K  a_k/b_k
+\\&amp; -\frac{K}{2}\log(2\pi) - \frac{K}{2}\log(100) - \sum_{k=1}^K\frac{m_k^2 + Q_k^{-1}}{200}  \\&amp;+ \log \Gamma(K\alpha) -K\log \Gamma(\alpha) + (\alpha-1)\sum_{k=1}^K r_k
+\end{align*}\]</span></p>
+<p><span class="math display">\[\begin{align*}
+\mathsf{E}_g\{\log g(\boldsymbol{\theta})\} &amp; = -\frac{K}{2}\log(2\pi) + \frac{1}{2} \sum_{k=1}^K \log (Q_k) - \frac{1}{2} Q_k\mathsf{E}_{\mu_k}\left\{(\mu_k-m_k)^{2}\right\}\\&amp;+
+\sum_{k=1}^K \left[a_k \log b_k - \log \Gamma(a_k) + (a_k-1)\mathsf{E}_{\tau_k}(\log \tau_k) - b_k \mathsf{E}_{\tau_k}(\tau_k)\right]\\ &amp;+
+\sum_{i=1}^n \sum_{k=1}^K \mathsf{E}_{U_{ik}}(U_{ik}) \log w_{ik}\\&amp; + \log \Gamma(p_1 + \cdots + p_K) - \sum_{k=1}^K \log \Gamma(p_k) + p_k \mathsf{E}_{\omega_k}(\log \omega_k)
+\\&amp; =  -\frac{K}{2}\log(2\pi) + \frac{1}{2} \sum_{k=1}^K \log (Q_k)\\&amp;+
+\sum_{k=1}^K \left\{ - \log \Gamma(a_k) + (a_k-1)\psi(a_k) + \log(b_k) - a_k\right\}\\ &amp;+
+\sum_{i=1}^n \sum_{k=1}^K w_{ik} \log w_{ik}\\&amp; + \log \Gamma(p_1 + \cdots + p_K) - \sum_{k=1}^K \{\log \Gamma(p_k) + p_k r_k\}
 \end{align*}\]</span></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="do">#############################################################</span></span>
@@ -488,7 +493,7 @@ w_{ik} = \frac{\tau_k^{1/2}\omega_k\exp\left\{-0.5\tau_k (y_i-\mu_k)^2\right\}}{
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 4) binary indicators of clusters "a" (data augmentation)</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>CAVI_gauss_mixt <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">K =</span> <span class="dv">2</span>L, y,</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>                <span class="at">prior_mean_mu =</span> <span class="fu">rep</span>(<span class="dv">0</span>, K),</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                <span class="at">prior_var_mu =</span> <span class="fu">rep</span>(<span class="fl">1e8</span>, K),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                <span class="at">prior_var_mu =</span> <span class="fu">rep</span>(<span class="fl">1e2</span>, K),</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                <span class="at">prior_shape_var =</span> <span class="fu">rep</span>(<span class="fl">0.01</span>, K),</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                <span class="at">prior_rate_var =</span> <span class="fu">rep</span>(<span class="fl">0.01</span>, K),</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">prior_shape_weights =</span> <span class="fl">0.01</span>,</span>
@@ -536,16 +541,17 @@ w_{ik} = \frac{\tau_k^{1/2}\omega_k\exp\left\{-0.5\tau_k (y_i-\mu_k)^2\right\}}{
 <span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>  }</span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="fu">list</span>(<span class="at">elbo =</span> ELBO[<span class="dv">1</span><span class="sc">:</span>b],</span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>     <span class="at">mu_mean =</span> mu,</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>     <span class="at">mu_var =</span> sigma_sq,</span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>     <span class="at">sigmasg_shape =</span> A,</span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>     <span class="at">sigmasg_rate =</span> B,</span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>     <span class="at">weights_alpha =</span> alpha,</span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>     <span class="at">probs =</span> omega,</span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>     <span class="at">mean_probs =</span> alpha<span class="sc">/</span><span class="fu">sum</span>(alpha),</span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>     <span class="at">cluster_probs =</span> <span class="fu">colSums</span>(omega)<span class="sc">/</span><span class="fu">sum</span>(omega)</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>     <span class="at">niter =</span> b,</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>     <span class="at">mu_mean =</span> mu,</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>     <span class="at">mu_var =</span> sigma_sq,</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>     <span class="at">sigmasg_shape =</span> A,</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>     <span class="at">sigmasg_rate =</span> B,</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>     <span class="at">weights_alpha =</span> alpha,</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>     <span class="at">probs =</span> omega,</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>     <span class="at">mean_probs =</span> alpha<span class="sc">/</span><span class="fu">sum</span>(alpha),</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>     <span class="at">cluster_probs =</span> <span class="fu">colSums</span>(omega)<span class="sc">/</span><span class="fu">sum</span>(omega)</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <details class="code-fold">

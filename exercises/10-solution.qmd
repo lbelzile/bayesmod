@@ -136,11 +136,20 @@ Step 4: we need to derive the ELBO. The latter is
 and this time, we must keep track of the normalizing constants!
 
 \begin{align*}
-\mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} & = \frac{n}{2}\log(2\pi) + \frac{1}{2}\sum_{i=1}^n \sum_{k=1}^K w_{ik}\left\{\psi(a_k) - \log(b_k) -  a_k/b_k  (y_i-m_k)^2 + Q_k^{-1}\right\}
-\\& + \log \Gamma(r_1 + \cdots + r_K) -\sum_{k=1}^K \log \Gamma(r_K)  \\&\quad + \sum_{k=1}^K\sum_{i=1}^n w_{ik}\left\{\psi(r_k) - \psi(r_1 + \cdots + r_K)\right\} \\&+ b\log(a) - \log \Gamma(a) +  (a-1) \sum_{k=1}^K\{\psi(a_k) - \log(b_k)\} - \sum_{k=1}^K b a_k/b_k
-\\& -\frac{K}{2}\log(200\pi) - \sum_{k=1}^K\frac{m_k^2 + Q_k^{-1}}{200}  \\&+ \log \Gamma(K\alpha) -K\log \Gamma(\alpha) + (\alpha-1)\sum_{k=1}^K r_k
+\mathsf{E}_g\{\log p(\boldsymbol{y}, \boldsymbol{\theta})\} & = -\frac{n}{2}\log(2\pi) + \frac{1}{2}\sum_{i=1}^n \sum_{k=1}^K w_{ik}\left[\psi(a_k) - \log(b_k) -  \frac{a_k}{b_k} \left\{ (y_i-m_k)^2 + Q_k^{-1}\right\}\right]
+\\&\quad + \sum_{k=1}^K\sum_{i=1}^n w_{ik}r_k \\&+ b\log(a) - \log \Gamma(a) +  (a-1) \sum_{k=1}^K\{\psi(a_k) - \log(b_k)\} - b\sum_{k=1}^K  a_k/b_k
+\\& -\frac{K}{2}\log(2\pi) - \frac{K}{2}\log(100) - \sum_{k=1}^K\frac{m_k^2 + Q_k^{-1}}{200}  \\&+ \log \Gamma(K\alpha) -K\log \Gamma(\alpha) + (\alpha-1)\sum_{k=1}^K r_k
 \end{align*}
 
+
+\begin{align*}
+\mathsf{E}_g\{\log g(\boldsymbol{\theta})\} & = -\frac{K}{2}\log(2\pi) + \frac{1}{2} \sum_{k=1}^K \log (Q_k) - \frac{1}{2} Q_k\mathsf{E}_{\mu_k}\left\{(\mu_k-m_k)^{2}\right\}\\&+
+\sum_{k=1}^K \left[a_k \log b_k - \log \Gamma(a_k) + (a_k-1)\mathsf{E}_{\tau_k}(\log \tau_k) - b_k \mathsf{E}_{\tau_k}(\tau_k)\right]\\ &+
+\sum_{i=1}^n \sum_{k=1}^K \mathsf{E}_{U_{ik}}(U_{ik}) \log w_{ik}\\& + \log \Gamma(p_1 + \cdots + p_K) - \sum_{k=1}^K \log \Gamma(p_k) + p_k \mathsf{E}_{\omega_k}(\log \omega_k)
+\\& =  -\frac{K}{2}\log(2\pi) + \frac{1}{2} \sum_{k=1}^K \log (Q_k)\\&+
+\sum_{k=1}^K \left\{ - \log \Gamma(a_k) + (a_k-1)\psi(a_k) + \log(b_k) - a_k\right\}\\ &+
+\sum_{i=1}^n \sum_{k=1}^K w_{ik} \log w_{ik}\\& + \log \Gamma(p_1 + \cdots + p_K) - \sum_{k=1}^K \{\log \Gamma(p_k) + p_k r_k\}
+\end{align*}
 
 ```{r}
 #| eval: true
@@ -155,7 +164,7 @@ and this time, we must keep track of the normalizing constants!
 # 4) binary indicators of clusters "a" (data augmentation)
 CAVI_gauss_mixt <- function(K = 2L, y,
                 prior_mean_mu = rep(0, K),
-                prior_var_mu = rep(1e8, K),
+                prior_var_mu = rep(1e2, K),
                 prior_shape_var = rep(0.01, K),
                 prior_rate_var = rep(0.01, K),
                 prior_shape_weights = 0.01,
@@ -203,6 +212,7 @@ for(b in seq_len(maxiter)){
   }
 }
 list(elbo = ELBO[1:b],
+     niter = b,
      mu_mean = mu,
      mu_var = sigma_sq,
      sigmasg_shape = A,
@@ -241,5 +251,17 @@ curve(post_prob[1]*dnorm(x, mean = post_mean[1], sd = post_sd[1]) +
 rug(geyser$duration)
 ```
 
+
+```{r}
+#| eval: false
+#| echo: false
+ELBO_mat <- matrix(nrow = 10, ncol = 6)
+for(i in 1:nrow(ELBO_mat)){
+  for(j in 1:ncol(ELBO_mat)){
+    ELBO_mat[i,j] <- tail(
+      CAVI_gauss_mixt(K = j, y = geyser$duration)$elbo, 1)
+  }
+}
+```
 
 :::
