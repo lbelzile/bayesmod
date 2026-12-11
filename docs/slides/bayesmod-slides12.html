@@ -6,8 +6,8 @@
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.9.36">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.19">
 
   <meta name="author" content="Léo Belzile">
   <title>Bayesian modelling</title>
@@ -20,10 +20,13 @@
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -156,12 +159,12 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Léo Belzile 
+Léo Belzile
 </div>
 </div>
 </div>
 
-  <p class="date">Last compiled Tuesday Dec 8, 2026</p>
+  <p class="date">Last compiled Friday Dec 11, 2026</p>
 </section>
 <section id="revisiting-kullbackleibler-divergence" class="slide level2">
 <h2>Revisiting Kullback–Leibler divergence</h2>
@@ -180,8 +183,8 @@ Léo Belzile
 <section id="variational-inference" class="slide level2">
 <h2>Variational inference</h2>
 <p>We don’t know the posterior mean and variance! (they depend on unknown normalizing constant).</p>
-<p>Variational inference finds rather the approximation <span class="math inline">\(g\)</span> that minimizes the <strong>reverse Kullback–Leibler divergence</strong> <span class="math inline">\(\mathsf{KL}(g \parallel f_t).\)</span></p>
-<p>Qualitatively, this yields a very different approximation.</p>
+<p>Variational inference finds rather the approximation <span class="math inline">\(g\)</span> that minimizes the <strong>reverse Kullback–Leibler divergence</strong> <span class="math display">\[\mathsf{KL}(g \parallel f_t).\]</span></p>
+<p>Qualitatively, this yields a very different approximation than using minimizing <span class="math display">\[\mathsf{KL}(f_t \parallel g).\]</span></p>
 </section>
 <section id="comparing-approximations" class="slide level2">
 <h2>Comparing approximations</h2>
@@ -202,26 +205,26 @@ Figure&nbsp;1: Approximation of a correlated bivariate Gaussian density by indep
 </p></section>
 <section id="notation" class="slide level2">
 <h2>Notation</h2>
-<p>Let <span class="math inline">\(p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-\psi(\boldsymbol{\theta})\}\)</span> denote the posterior density.</p>
-<p>Since logarithm is a monotonic transform, we can equivalent minimize <span class="math inline">\(\psi(\boldsymbol{\theta})\)</span> to find the posterior mode.</p>
+<p>Let <span class="math inline">\(p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-h(\boldsymbol{\theta})\}\)</span> denote the posterior density.</p>
+<p>Since logarithm is a monotonic transform, we can equivalent minimize <span class="math inline">\(h(\boldsymbol{\theta})\)</span> to find the posterior mode.</p>
 <p>Denote</p>
 <ul>
-<li>the gradient <span class="math inline">\(\nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}) = \partial \psi/\partial \boldsymbol{\theta}\)</span></li>
-<li>the Hessian matrix <span class="math inline">\(\mathbf{H}(\boldsymbol{\theta}) = \partial^2 \psi/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).\)</span></li>
+<li>the gradient <span class="math inline">\(\nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}) = \partial h/\partial \boldsymbol{\theta}\)</span></li>
+<li>the Hessian matrix <span class="math inline">\(\mathbf{H}(\boldsymbol{\theta}) = \partial^2 h/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).\)</span></li>
 </ul>
 </section>
 <section id="newton-algorithm" class="slide level2">
 <h2>Newton algorithm</h2>
-<p>Starting from an initial value <span class="math inline">\(\boldsymbol{\theta}_{(0)},\)</span> we consider at step <span class="math inline">\(i\)</span>, a second order Taylor series expansion of <span class="math inline">\(\psi(\boldsymbol{\theta})\)</span> around <span class="math inline">\(\boldsymbol{\theta}_{(i)},\)</span> which gives <span class="math display">\[\begin{align*}
-\psi(\boldsymbol{\theta}) &amp;\approx \psi(\boldsymbol{\theta}_{(i)}) + \nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)}) \\&amp; \quad + (\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)})^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)})
+<p>Starting from an initial value <span class="math inline">\(\boldsymbol{\theta}_{(0)},\)</span> we consider at step <span class="math inline">\(i\)</span>, a second order Taylor series expansion of <span class="math inline">\(h(\boldsymbol{\theta})\)</span> around <span class="math inline">\(\boldsymbol{\theta}_{(i)},\)</span> which gives <span class="math display">\[\begin{align*}
+\psi(\boldsymbol{\theta}) &amp;\approx h(\boldsymbol{\theta}_{(i)}) + \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)}) \\&amp; \quad + \frac{1}{2}(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)})^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)})
 \end{align*}\]</span></p>
 </section>
 <section id="gaussian-smoothing" class="slide level2">
 <h2>Gaussian smoothing</h2>
-<p>The term <span class="math inline">\(\psi(\boldsymbol{\theta}_{(i)})\)</span> is constant, so if we plug-in this inside the exponential, we obtain <span class="math display">\[\begin{align*}
-g_{(i+1)}(\boldsymbol{\theta}) &amp;\propto \exp \left\{ - \frac{1}{2} \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)}) \boldsymbol{\theta} + \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})\boldsymbol{\theta}_{(i+1)}\right\}
+<p>The term <span class="math inline">\(h(\boldsymbol{\theta}_{(i)})\)</span> is constant, so if we plug-in this inside the exponential, we obtain <span class="math display">\[\begin{align*}
+g_{(i+1)}(\boldsymbol{\theta}) &amp;\stackrel{\boldsymbol{\theta}}{\propto} \exp \left\{ - \frac{1}{2} \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)}) \boldsymbol{\theta} + \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})\boldsymbol{\theta}_{(i+1)}\right\}
 \end{align*}\]</span> where the mean of the approximation is <span class="math display">\[\begin{align*}
-\boldsymbol{\theta}_{(i+1)} = \boldsymbol{\theta}_{(i)} - \mathbf{H}^{-1}(\boldsymbol{\theta}_{(i)}) \nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}_{(i)}).
+\boldsymbol{\theta}_{(i+1)} = \boldsymbol{\theta}_{(i)} - \mathbf{H}^{-1}(\boldsymbol{\theta}_{(i)}) \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}_{(i)}).
 \end{align*}\]</span></p>
 </section>
 <section id="side-remarks" class="slide level2">
@@ -232,26 +235,29 @@ g_{(i+1)}(\boldsymbol{\theta}) &amp;\propto \exp \left\{ - \frac{1}{2} \boldsymb
 </section>
 <section id="location-scale-transformation-gradients" class="slide level2">
 <h2>Location-scale transformation gradients</h2>
-<p>For location-scale family,a Gaussian approximation on the target <span class="math inline">\(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\)</span> with <span class="math inline">\(\exp(2\mathbf{M})=\boldsymbol{\Sigma}\)</span> and <span class="math inline">\(\boldsymbol{Z} \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p)\)</span> that the gradient satisfies <span class="math display">\[\begin{align*}
-\nabla_{\boldsymbol{\mu}}\mathsf{ELBO}(g)&amp;= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta})\} \\
-\nabla_{\mathbf{M}}\mathsf{ELBO}(g)&amp;= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta})\boldsymbol{Z}^\top\} + \exp(-\mathbf{M})
+<p>A Gaussian approximation for the posterior of <span class="math display">\[\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\]</span> with <span class="math inline">\(\boldsymbol{\Sigma}=\exp(2\mathbf{M})\)</span> and <span class="math inline">\(\boldsymbol{Z}\sim\mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p)\)</span> must be such that the gradient satisfies <span class="math display">\[\begin{align*}
+\nabla_{\boldsymbol{\mu}}\mathsf{ELBO}(g)&amp;= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\} \\
+\nabla_{\mathbf{M}}\mathsf{ELBO}(g)&amp;= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\boldsymbol{Z}^\top\} + \exp(-\mathbf{M})
 \end{align*}\]</span></p>
 </section>
 <section id="steins-lemma" class="slide level2">
 <h2>Stein’s lemma</h2>
-<p>Consider <span class="math inline">\(h: \mathbb{R}^d \to \mathbb{R}\)</span> a differentiable function and integration with respect to <span class="math inline">\(\boldsymbol{X} \sim \mathsf{Gauss}_d(\boldsymbol{\mu}, \boldsymbol{\Sigma})\)</span> such that the gradient is absolutely integrable, <span class="math inline">\(\mathsf{E}_{\boldsymbol{X}}\{|\nabla_i h(\boldsymbol{X})|\} &lt; \infty\)</span> for <span class="math inline">\(i=1, \ldots, d.\)</span> Then <span class="citation" data-cites="Liu:1994">(<a href="#/section" role="doc-biblioref" onclick="">Liu, 1994</a>)</span>, <span class="math display">\[\begin{align*}
-\mathsf{E}_{\boldsymbol{X}}\left\{h(\boldsymbol{X})(\boldsymbol{X}-\boldsymbol{\mu})\right\} = \boldsymbol{\Sigma}\mathsf{E}_{\boldsymbol{X}}\left\{\nabla h(\boldsymbol{X})\right\}
+<p>Consider <span class="math inline">\(f: \mathbb{R}^d \to \mathbb{R}\)</span> a differentiable function and integration with respect to <span class="math inline">\(\boldsymbol{X} \sim \mathsf{Gauss}_d(\boldsymbol{\mu}, \boldsymbol{\Sigma})\)</span> such that the gradient is absolutely integrable, <span class="math inline">\(\mathsf{E}_{\boldsymbol{X}}\{|\nabla_i f(\boldsymbol{X})|\} &lt; \infty\)</span> for <span class="math inline">\(i=1, \ldots, d.\)</span> Then <span class="citation" data-cites="Liu:1994">(<a href="#/references" role="doc-biblioref" onclick="">Liu, 1994</a>)</span>, <span class="math display">\[\begin{align*}
+\mathsf{E}_{\boldsymbol{X}}\left\{f(\boldsymbol{X})(\boldsymbol{X}-\boldsymbol{\mu})^\top\right\} = \boldsymbol{\Sigma}\mathsf{E}_{\boldsymbol{X}}\left\{\nabla f(\boldsymbol{X})\right\}
 \end{align*}\]</span></p>
-<p>An alternative expression for the scale is thus <span class="math display">\[\begin{align*}
-  \nabla_{\mathbf{M}}\mathsf{ELBO}(g)&amp;= -\mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 \psi(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\}\exp(-
+</section>
+<section id="steins-lemma-for-the-gradient" class="slide level2">
+<h2>Stein’s lemma for the gradient</h2>
+<p>Applying Stein’s lemma with <span class="math inline">\(f(\boldsymbol{X})=\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta}),\)</span> an alternative expression for the scale is thus <span class="math display">\[\begin{align*}
+  \nabla_{\mathbf{M}}\mathsf{ELBO}(g)&amp;= -\mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 h(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\}\exp(-
 \mathbf{M})+ \exp(-\mathbf{M}).
 \end{align*}\]</span></p>
 </section>
 <section id="variational-inference-with-gaussian-target" class="slide level2">
 <h2>Variational inference with Gaussian target</h2>
 <p>At a critical point, both derivatives must be zero, whence <span class="math display">\[\begin{align*}
-\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z})\} &amp;= \boldsymbol{0}_p. \\
-\mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 \psi(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\} &amp;= \boldsymbol{\Sigma}^{-1}.
+\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z})\} &amp;= \boldsymbol{0}_p. \\
+\mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 h(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\} &amp;= \boldsymbol{\Sigma}^{-1}.
 \end{align*}\]</span></p>
 </section>
 <section id="variational-inference-vs-laplace" class="slide level2">
@@ -302,7 +308,7 @@ p(\boldsymbol{y} \mid \mathcal{M}_i) = \int p(y \mid \boldsymbol{\theta}^{(i)}, 
 <h2>Predictive distributions</h2>
 <p>Define the <span class="math inline">\(\color{#D55E00}{\text{posterior predictive}}\)</span>, <span class="math display">\[\begin{align*}
 p(y_{\text{new}}\mid \boldsymbol{y}) = \int_{\boldsymbol{\Theta}} p(y_{\text{new}} \mid \boldsymbol{\theta}) \color{#D55E00}{p(\boldsymbol{\theta} \mid \boldsymbol{y})} \mathrm{d} \boldsymbol{\theta}
-\end{align*}\]</span></p>
+\end{align*}\]</span> With variational or Laplace approximations, we can replace draws from <span class="math inline">\(\color{#D55E00}{p(\boldsymbol{\theta} \mid \boldsymbol{y})}\)</span> by those from <span class="math inline">\(g(\boldsymbol{\theta}; \widehat{\psi}).\)</span></p>
 </section>
 <section id="bayesian-inference" class="slide level2">
 <h2>Bayesian inference</h2>
@@ -384,8 +390,16 @@ p(y_{\text{new}}\mid \boldsymbol{y}) = \int_{\boldsymbol{\Theta}} p(y_{\text{new
 <li>Prior predictive distribution: draw new observations from likelihood and plot</li>
 </ul>
 </section>
-<section id="section" class="slide level2 smaller scrollable">
-<h2></h2>
+<section id="deterministic-approximations" class="slide level2">
+<h2>Deterministic approximations</h2>
+<ul>
+<li>Multiple methods (Laplace approximation, variational inference) replace the true posterior <span class="math inline">\(p(\boldsymbol{\theta} \mid \boldsymbol{y})\)</span> by an approximation <span class="math inline">\(g(\cdot)\)</span>.</li>
+<li>Derivation of marginals <span class="math inline">\(\theta_i\)</span> may follow directly from the factorization of <span class="math inline">\(g(\cdot),\)</span> integration or through Monte Carlo sampling.</li>
+<li>Deterministic approximations are obtained via optimization, so are cheaper and scale better to large dimensional problems, even if they are not equal to the target.</li>
+</ul>
+</section>
+<section id="references" class="slide level2 smaller scrollable">
+<h2>References</h2>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
@@ -584,7 +598,7 @@ Liu, J. S. (1994). <span>S</span>iegel’s formula via <span>S</span>tein’s id
         margin: 0.1,
 
         math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],

@@ -70,9 +70,9 @@ See Exercise 10.1 for a derivation.
 
 We don't know the posterior mean and variance! (they depend on unknown normalizing constant).
 
-Variational inference finds rather the approximation $g$ that minimizes the **reverse Kullback--Leibler divergence** $\mathsf{KL}(g \parallel f_t).$
+Variational inference finds rather the approximation $g$ that minimizes the **reverse Kullback--Leibler divergence** $$\mathsf{KL}(g \parallel f_t).$$
 
-Qualitatively, this yields a very different approximation.
+Qualitatively, this yields a very different approximation than using minimizing $$\mathsf{KL}(f_t \parallel g).$$
 
 ## Comparing approximations
 
@@ -126,7 +126,7 @@ g2 <- ggplot() +
   geom_path(data = contour_data_KL,
             mapping = aes(x = x, y = y, group = .id)) +
   labs(x = expression(x[1]), y = expression(x[2]),
-       subtitle = "Kullback-Leibler (EP)") +
+       subtitle = "forward Kullback-Leibler") +
   theme_classic()
 
 g1 + g2
@@ -148,33 +148,33 @@ where $\mathbf{Q}$ is the precision matrix and $\boldsymbol{r}=\mathbf{Q}\boldsy
 ## Notation
 
 
-Let $p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-\psi(\boldsymbol{\theta})\}$ denote the posterior density. 
+Let $p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-h(\boldsymbol{\theta})\}$ denote the posterior density. 
 
 
-Since logarithm is a monotonic transform, we can equivalent minimize $\psi(\boldsymbol{\theta})$ to find the posterior mode.
+Since logarithm is a monotonic transform, we can equivalent minimize $h(\boldsymbol{\theta})$ to find the posterior mode.
 
 Denote 
 
-- the gradient $\nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}) = \partial \psi/\partial \boldsymbol{\theta}$
-- the Hessian matrix $\mathbf{H}(\boldsymbol{\theta}) = \partial^2 \psi/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).$
+- the gradient $\nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}) = \partial h/\partial \boldsymbol{\theta}$
+- the Hessian matrix $\mathbf{H}(\boldsymbol{\theta}) = \partial^2 h/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).$
 
 ## Newton algorithm
 
-Starting from an initial value $\boldsymbol{\theta}_{(0)},$  we consider at step $i$, a second order Taylor series expansion of $\psi(\boldsymbol{\theta})$ around $\boldsymbol{\theta}_{(i)},$ which gives
+Starting from an initial value $\boldsymbol{\theta}_{(0)},$  we consider at step $i$, a second order Taylor series expansion of $h(\boldsymbol{\theta})$ around $\boldsymbol{\theta}_{(i)},$ which gives
 \begin{align*}
- \psi(\boldsymbol{\theta}) &\approx \psi(\boldsymbol{\theta}_{(i)}) + \nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)}) \\& \quad + (\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)})^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)})
+ \psi(\boldsymbol{\theta}) &\approx h(\boldsymbol{\theta}_{(i)}) + \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)}) \\& \quad + \frac{1}{2}(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)})^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta} - \boldsymbol{\theta}_{(i)})
 \end{align*}
 
 
 ## Gaussian smoothing
 
-The term $\psi(\boldsymbol{\theta}_{(i)})$ is constant, so if we plug-in this inside the exponential, we obtain
+The term $h(\boldsymbol{\theta}_{(i)})$ is constant, so if we plug-in this inside the exponential, we obtain
 \begin{align*}
- g_{(i+1)}(\boldsymbol{\theta}) &\propto \exp \left\{ - \frac{1}{2} \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)}) \boldsymbol{\theta} + \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})\boldsymbol{\theta}_{(i+1)}\right\}
+ g_{(i+1)}(\boldsymbol{\theta}) &\stackrel{\boldsymbol{\theta}}{\propto} \exp \left\{ - \frac{1}{2} \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)}) \boldsymbol{\theta} + \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})\boldsymbol{\theta}_{(i+1)}\right\}
  \end{align*}
  where the mean of the approximation is
  \begin{align*}
- \boldsymbol{\theta}_{(i+1)} = \boldsymbol{\theta}_{(i)} - \mathbf{H}^{-1}(\boldsymbol{\theta}_{(i)}) \nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}_{(i)}).
+ \boldsymbol{\theta}_{(i+1)} = \boldsymbol{\theta}_{(i)} - \mathbf{H}^{-1}(\boldsymbol{\theta}_{(i)}) \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}_{(i)}).
 \end{align*}
 
 ## Side remarks
@@ -187,23 +187,24 @@ The fixed point to which the algorithm converges is the Laplace approximation.
 
 ## Location-scale transformation gradients
 
-For location-scale family,a Gaussian approximation on the target $\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}$ with $\exp(2\mathbf{M})=\boldsymbol{\Sigma}$ and $\boldsymbol{Z} \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p)$ that the gradient satisfies
+A Gaussian approximation for the posterior of $$\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}$$ with $\boldsymbol{\Sigma}=\exp(2\mathbf{M})$ and $\boldsymbol{Z}\sim\mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p)$ must be such that the gradient satisfies
 \begin{align*}
- \nabla_{\boldsymbol{\mu}}\mathsf{ELBO}(g)&= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta})\} \\
- \nabla_{\mathbf{M}}\mathsf{ELBO}(g)&= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta})\boldsymbol{Z}^\top\} + \exp(-\mathbf{M})
+ \nabla_{\boldsymbol{\mu}}\mathsf{ELBO}(g)&= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\} \\
+ \nabla_{\mathbf{M}}\mathsf{ELBO}(g)&= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\boldsymbol{Z}^\top\} + \exp(-\mathbf{M})
 \end{align*}
 
 ## Stein's lemma
 
-Consider $h: \mathbb{R}^d \to \mathbb{R}$ a differentiable function and integration with respect to $\boldsymbol{X} \sim \mathsf{Gauss}_d(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ such that the gradient is absolutely integrable, $\mathsf{E}_{\boldsymbol{X}}\{|\nabla_i h(\boldsymbol{X})|\} < \infty$ for $i=1, \ldots, d.$ Then [@Liu:1994],
+Consider $f: \mathbb{R}^d \to \mathbb{R}$ a differentiable function and integration with respect to $\boldsymbol{X} \sim \mathsf{Gauss}_d(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ such that the gradient is absolutely integrable, $\mathsf{E}_{\boldsymbol{X}}\{|\nabla_i f(\boldsymbol{X})|\} < \infty$ for $i=1, \ldots, d.$ Then [@Liu:1994],
 \begin{align*}
-\mathsf{E}_{\boldsymbol{X}}\left\{h(\boldsymbol{X})(\boldsymbol{X}-\boldsymbol{\mu})\right\} = \boldsymbol{\Sigma}\mathsf{E}_{\boldsymbol{X}}\left\{\nabla h(\boldsymbol{X})\right\}
+\mathsf{E}_{\boldsymbol{X}}\left\{f(\boldsymbol{X})(\boldsymbol{X}-\boldsymbol{\mu})^\top\right\} = \boldsymbol{\Sigma}\mathsf{E}_{\boldsymbol{X}}\left\{\nabla f(\boldsymbol{X})\right\}
 \end{align*}
 
+## Stein's lemma for the gradient
 
-An alternative expression for the scale is thus
+Applying Stein's lemma with $f(\boldsymbol{X})=\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta}),$ an alternative expression for the scale is thus
 \begin{align*}
-  \nabla_{\mathbf{M}}\mathsf{ELBO}(g)&= -\mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 \psi(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\}\exp(-
+  \nabla_{\mathbf{M}}\mathsf{ELBO}(g)&= -\mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 h(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\}\exp(-
 \mathbf{M})+ \exp(-\mathbf{M}).
 \end{align*}
 
@@ -211,8 +212,8 @@ An alternative expression for the scale is thus
 
 At a critical point, both derivatives must be zero, whence
 \begin{align*}
- \mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z})\} &= \boldsymbol{0}_p. \\
- \mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 \psi(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\} &= \boldsymbol{\Sigma}^{-1}.
+ \mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z})\} &= \boldsymbol{0}_p. \\
+ \mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 h(\boldsymbol{\theta} = \boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\} &= \boldsymbol{\Sigma}^{-1}.
 \end{align*}
 
 ## Variational inference vs Laplace
@@ -270,6 +271,7 @@ Define the $\color{#D55E00}{\text{posterior predictive}}$,
 \begin{align*}
 p(y_{\text{new}}\mid \boldsymbol{y}) = \int_{\boldsymbol{\Theta}} p(y_{\text{new}} \mid \boldsymbol{\theta}) \color{#D55E00}{p(\boldsymbol{\theta} \mid \boldsymbol{y})} \mathrm{d} \boldsymbol{\theta}
 \end{align*}
+With variational or Laplace approximations, we can replace draws from $\color{#D55E00}{p(\boldsymbol{\theta} \mid \boldsymbol{y})}$ by those from $g(\boldsymbol{\theta}; \widehat{\psi}).$
 
 ## Bayesian inference
 
@@ -336,5 +338,10 @@ Better sampling performance, but the latter two require gradient and are more ex
 - Moment matching
 - Prior predictive distribution: draw new observations from likelihood and plot
 
-## 
+## Deterministic approximations
 
+- Multiple methods (Laplace approximation, variational inference) replace the true posterior $p(\boldsymbol{\theta} \mid \boldsymbol{y})$ by an approximation $g(\cdot)$.
+- Derivation of marginals $\theta_i$ may follow directly from the factorization of $g(\cdot),$ integration or through Monte Carlo sampling.
+- Deterministic approximations are obtained via optimization, so are cheaper and scale better to large dimensional problems, even if they are not equal to the target.
+
+## References

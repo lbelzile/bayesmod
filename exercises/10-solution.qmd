@@ -121,8 +121,9 @@ Step 3: For the CAVI update, since we average over all parameters, the optimal d
 - $\mathsf{E}(\mu_k^2)=m_k^2 + Q_k^{-1},$ since by definition $\mathsf{Va}(X) = \mathsf{E}(X^2) - \{\mathsf{E}(X)\}^2.$
 - $\mathsf{E}(U_{ik})=w_{ik}$
 - $\mathsf{E}(\tau_k)=a_k/b_k$,
-- $\mathsf{E}\{\log(\tau_k)\} = \psi(a_k) - \log(b_k)$,
-- $\mathsf{E}\{\log(\omega_k)\}= r_k=\psi(\alpha + n_k) - \psi(K\alpha + n)$, 
+- $\mathsf{E}(\log \tau_k) = \psi(a_k) - \log(b_k)$,
+- $\mathsf{E}(\omega_k)\}= p_k$, 
+- $\mathsf{E}(\log \omega_k)= r_k=\psi(\alpha + n_k) - \psi(K\alpha + n)$, 
 
 where $\psi(\cdot)$ is the [digamma function](https://en.wikipedia.org/wiki/Digamma_function). We can further write
 \begin{align*}
@@ -145,10 +146,10 @@ and this time, we must keep track of the normalizing constants!
 \begin{align*}
 \mathsf{E}_g\{\log g(\boldsymbol{\theta})\} & = -\frac{K}{2}\log(2\pi) + \frac{1}{2} \sum_{k=1}^K \log (Q_k) - \frac{1}{2} Q_k\mathsf{E}_{\mu_k}\left\{(\mu_k-m_k)^{2}\right\}\\&+
 \sum_{k=1}^K \left[a_k \log b_k - \log \Gamma(a_k) + (a_k-1)\mathsf{E}_{\tau_k}(\log \tau_k) - b_k \mathsf{E}_{\tau_k}(\tau_k)\right]\\ &+
-\sum_{i=1}^n \sum_{k=1}^K \mathsf{E}_{U_{ik}}(U_{ik}) \log w_{ik}\\& + \log \Gamma(p_1 + \cdots + p_K) - \sum_{k=1}^K \log \Gamma(p_k) + p_k \mathsf{E}_{\omega_k}(\log \omega_k)
+\sum_{i=1}^n \sum_{k=1}^K \mathsf{E}_{U_{ik}}(U_{ik}) \log w_{ik}\\& + \log \Gamma(p_1 + \cdots + p_K) - \sum_{k=1}^K \log \Gamma(p_k) + (p_k-1) \mathsf{E}_{\omega_k}(\log \omega_k)
 \\& =  -\frac{K}{2}\log(2\pi) + \frac{1}{2} \sum_{k=1}^K \log (Q_k)\\&+
 \sum_{k=1}^K \left\{ - \log \Gamma(a_k) + (a_k-1)\psi(a_k) + \log(b_k) - a_k\right\}\\ &+
-\sum_{i=1}^n \sum_{k=1}^K w_{ik} \log w_{ik}\\& + \log \Gamma(p_1 + \cdots + p_K) - \sum_{k=1}^K \{\log \Gamma(p_k) + p_k r_k\}
+\sum_{i=1}^n \sum_{k=1}^K w_{ik} \log w_{ik}\\& + \log \Gamma(p_1 + \cdots + p_K) - \sum_{k=1}^K \{\log \Gamma(p_k) + (p_k-1) r_k\}
 \end{align*}
 
 ```{r}
@@ -162,14 +163,16 @@ and this time, we must keep track of the normalizing constants!
 # 2) cluster means mu
 # 3) cluster variance sigma_sq
 # 4) binary indicators of clusters "a" (data augmentation)
-CAVI_gauss_mixt <- function(K = 2L, y,
-                prior_mean_mu = rep(0, K),
-                prior_var_mu = rep(1e2, K),
-                prior_shape_var = rep(0.01, K),
-                prior_rate_var = rep(0.01, K),
-                prior_shape_weights = 0.01,
-                maxiter = 1000L,
-                tol = 1e-8
+CAVI_gauss_mixt <- function(
+    K = 2L, 
+    y,
+    prior_mean_mu = rep(0, K),
+    prior_var_mu = rep(1e2, K),
+    prior_shape_var = rep(0.01, K),
+    prior_rate_var = rep(0.01, K),
+    prior_shape_weights = 0.01,
+    maxiter = 1000L,
+    tol = 1e-6
                 ){
   stopifnot(K >= 1)
   K <- as.integer(K)
